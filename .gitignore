@@ -1,0 +1,47 @@
+# Unity 生成目录
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+
+# IDE
+.vs/
+.idea/
+.vscode/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# 构建产物
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# 崩溃报告
+sysinfo.txt
+crashlytics-build.properties
+
+# Unity MCP 自动生成的工具 DLL（由包在导入时重建）
+Assets/Plugins/NuGet/
+Assets/Plugins/NuGet.meta
+Packages/*.bak-*
