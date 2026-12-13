@@ -17,6 +17,11 @@ namespace Overrun
             // 每帧只读一次 Transform，供分离力与空间索引共用
             EnemySnapshot.Rebuild(EntityRegistry.Enemies);
 
+            // 网格边长跟分离半径一致，3×3 邻格就能覆盖全部候选
+            if (!Mathf.Approximately(SpatialHash.CellSize, Enemy.CurrentSeparationRadius))
+                SpatialHash.Configure(new Vector2(-32f, -22f), new Vector2(32f, 22f), Enemy.CurrentSeparationRadius);
+            SpatialHash.Build(EnemySnapshot.Positions, EnemySnapshot.Count);
+
             int bucket = Time.frameCount % Buckets;
             Pending[bucket] += deltaTime;
             float sliceDelta = Pending[bucket];

@@ -10,6 +10,9 @@ namespace Overrun
     {
         public static int Alive;
 
+        /// <summary>当前分离半径，供空间索引决定格子边长（所有敌人共用一份配置）。</summary>
+        public static float CurrentSeparationRadius = 0.6f;
+
         [Header("属性")]
         [SerializeField] float speed = 1.6f;
         [SerializeField] float maxHp = 10f;
@@ -44,6 +47,13 @@ namespace Overrun
                 : null;
         }
 
+        static readonly int[] NeighborBuffer = new int[1024];
+
+        void Awake()
+        {
+            CurrentSeparationRadius = separationRadius;
+        }
+
         void OnEnable()
         {
             Alive++;
@@ -74,20 +84,20 @@ namespace Overrun
         }
 
         /// <summary>
-        /// L2a 朴素分离：每个敌人遍历全体敌人算一次间距，O(n²)。
-        /// 读的是 EnemySnapshot 的缓存位置，避免 Transform 原生调用盖掉算法本身的代价。
+        /// L2b 分离：只查空间哈希的 3×3 邻格，候选数量与总敌人数无关。
+        /// 相比 L2a 的全体遍历，复杂度从 O(n²) 降到接近 O(n)。
         /// </summary>
         void ApplySeparation(float deltaTime)
         {
             var positions = EnemySnapshot.Positions;
-            int count = EnemySnapshot.Count;
             Vector2 pos = transform.position;
             Vector2 push = Vector2.zero;
             float r2 = separationRadius * separationRadius;
 
-            for (int i = 0; i < count; i++)
+            int count = SpatialHash.Query(pos, separationRadius, NeighborBuffer);
+            for (int k = 0; k < count; k++)
             {
-                Vector2 diff = pos - positions[i];
+                Vector2 diff = pos - positions[NeighborBuffer[k]];
                 float d2 = diff.sqrMagnitude;
                 if (d2 > 0.0001f && d2 < r2)
                 {
