@@ -17,6 +17,12 @@ namespace Overrun
         static int[] _head = new int[0];
         static int[] _next = new int[0];
 
+        /// <summary>是否已经按某个格子边长配置过。没配置时列数为 0，索引会越界。</summary>
+        public static bool IsConfigured
+        {
+            get { return _cols > 0 && _rows > 0; }
+        }
+
         public static void Configure(Vector2 min, Vector2 max, float cellSize)
         {
             CellSize = Mathf.Max(0.05f, cellSize);
@@ -46,18 +52,25 @@ namespace Overrun
 
         static int CellIndex(Vector2 p)
         {
-            int x = Mathf.Clamp((int)((p.x - _min.x) / CellSize), 0, _cols - 1);
-            int y = Mathf.Clamp((int)((p.y - _min.y) / CellSize), 0, _rows - 1);
+            int lastX = Mathf.Max(0, _cols - 1);
+            int lastY = Mathf.Max(0, _rows - 1);
+            int x = Mathf.Clamp((int)((p.x - _min.x) / CellSize), 0, lastX);
+            int y = Mathf.Clamp((int)((p.y - _min.y) / CellSize), 0, lastY);
             return y * _cols + x;
         }
 
         /// <summary>把半径内候选实体的下标写进 buffer，返回个数（写满即截断）。</summary>
         public static int Query(Vector2 center, float radius, int[] buffer)
         {
-            int x0 = Mathf.Clamp((int)((center.x - radius - _min.x) / CellSize), 0, _cols - 1);
-            int x1 = Mathf.Clamp((int)((center.x + radius - _min.x) / CellSize), 0, _cols - 1);
-            int y0 = Mathf.Clamp((int)((center.y - radius - _min.y) / CellSize), 0, _rows - 1);
-            int y1 = Mathf.Clamp((int)((center.y + radius - _min.y) / CellSize), 0, _rows - 1);
+            if (!IsConfigured) return 0;
+
+            int lastX = Mathf.Max(0, _cols - 1);
+            int lastY = Mathf.Max(0, _rows - 1);
+
+            int x0 = Mathf.Clamp((int)((center.x - radius - _min.x) / CellSize), 0, lastX);
+            int x1 = Mathf.Clamp((int)((center.x + radius - _min.x) / CellSize), 0, lastX);
+            int y0 = Mathf.Clamp((int)((center.y - radius - _min.y) / CellSize), 0, lastY);
+            int y1 = Mathf.Clamp((int)((center.y + radius - _min.y) / CellSize), 0, lastY);
 
             int found = 0;
             int cap = buffer.Length;

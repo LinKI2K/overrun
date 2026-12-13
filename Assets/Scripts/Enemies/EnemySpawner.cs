@@ -17,10 +17,16 @@ namespace Overrun
         [SerializeField] GameObject enemyPrefab;
         [SerializeField] Transform spawnRoot;
 
-        [Header("波次参数")]
+        [Header("配置")]
+        [SerializeField] WaveConfig config;
+
+        [Header("波次参数（运行期工作副本，初始值来自配置）")]
         [SerializeField] float baseInterval = 0.55f;
         [SerializeField] float minInterval = 0.08f;
         [SerializeField] float spawnRadius = 11f;
+
+        [SerializeField] float batchStepSeconds = 25f;
+        [SerializeField] float intervalDecayPerSecond = 0.008f;
 
         readonly Stack<Enemy> _free = new Stack<Enemy>(1024);
         float _timer;
@@ -35,6 +41,18 @@ namespace Overrun
         void Awake()
         {
             Current = this;
+            ApplyConfig();
+        }
+
+        /// <summary>把配置写进运行期字段，之后词条/难度只改字段不动资产。</summary>
+        public void ApplyConfig()
+        {
+            if (config == null) return;
+            baseInterval = config.baseInterval;
+            minInterval = config.minInterval;
+            spawnRadius = config.spawnRadius;
+            batchStepSeconds = config.batchStepSeconds;
+            intervalDecayPerSecond = config.intervalDecayPerSecond;
         }
 
         void OnDestroy()
@@ -51,9 +69,9 @@ namespace Overrun
             if (_timer > 0f) return;
 
             float elapsed = GameManager.I != null ? GameManager.I.Elapsed : 0f;
-            _timer = Mathf.Max(minInterval, baseInterval - elapsed * 0.008f);
+            _timer = Mathf.Max(minInterval, baseInterval - elapsed * intervalDecayPerSecond);
 
-            int batch = 1 + Mathf.FloorToInt(elapsed / 25f);
+            int batch = 1 + Mathf.FloorToInt(elapsed / batchStepSeconds);
             for (int i = 0; i < batch; i++) SpawnOne();
         }
 

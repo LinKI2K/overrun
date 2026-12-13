@@ -13,7 +13,10 @@ namespace Overrun
         /// <summary>当前分离半径，供空间索引决定格子边长（所有敌人共用一份配置）。</summary>
         public static float CurrentSeparationRadius = 0.6f;
 
-        [Header("属性")]
+        [Header("配置")]
+        [SerializeField] EnemyConfig config;
+
+        [Header("属性（运行期工作副本，初始值来自配置）")]
         [SerializeField] float speed = 1.6f;
         [SerializeField] float maxHp = 10f;
         [SerializeField] float touchDps = 12f;
@@ -39,6 +42,7 @@ namespace Overrun
 
         public void ResetState(Vector3 position, int slice)
         {
+            ApplyConfig();
             transform.position = position;
             _hp = maxHp;
             Slice = slice;
@@ -51,7 +55,19 @@ namespace Overrun
 
         void Awake()
         {
+            ApplyConfig();
             CurrentSeparationRadius = separationRadius;
+        }
+
+        /// <summary>把配置写进运行期字段；出池时会再调一次，配置改了立刻生效。</summary>
+        public void ApplyConfig()
+        {
+            if (config == null) return;
+            speed = config.speed;
+            maxHp = config.maxHp;
+            touchDps = config.touchDps;
+            separationRadius = config.separationRadius;
+            separationStrength = config.separationStrength;
         }
 
         void OnEnable()

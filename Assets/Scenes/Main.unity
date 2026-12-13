@@ -186,6 +186,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bulletPrefab: {fileID: 5655678308484098346, guid: 4fb59d8c19935b744a55d068f09dc4e3, type: 3}
   muzzle: {fileID: 672448706}
+  config: {fileID: 11400000, guid: 92321ae3db8a15046b985894989d0ab8, type: 2}
   range: 7
   interval: 0.12
   bulletDamage: 6
@@ -514,9 +515,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   enemyPrefab: {fileID: 4291246911496603522, guid: 6c1f05449005a3041ae10bbf9a014f37, type: 3}
   spawnRoot: {fileID: 186661764}
+  config: {fileID: 11400000, guid: ebce6f9affe7d3949850bd835f268a4a, type: 2}
   baseInterval: 0.55
   minInterval: 0.08
   spawnRadius: 11
+  batchStepSeconds: 25
+  intervalDecayPerSecond: 0.008
 --- !u!4 &958317241
 Transform:
   m_ObjectHideFlags: 0

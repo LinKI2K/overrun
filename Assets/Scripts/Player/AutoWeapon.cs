@@ -16,11 +16,29 @@ namespace Overrun
         [SerializeField] GameObject bulletPrefab;
         [SerializeField] Transform muzzle;
 
-        [Header("参数")]
+        [Header("配置")]
+        [SerializeField] WeaponConfig config;
+
+        [Header("参数（运行期工作副本，初始值来自配置）")]
         [SerializeField] float range = 7f;
         [SerializeField] float interval = 0.12f;
         [SerializeField] float bulletDamage = 6f;
         [SerializeField] float bulletSpeed = 14f;
+
+        void Awake()
+        {
+            ApplyConfig();
+        }
+
+        /// <summary>把配置写进运行期字段。词条系统之后改的是这些字段，不动原始资产。</summary>
+        public void ApplyConfig()
+        {
+            if (config == null) return;
+            range = config.range;
+            interval = config.interval;
+            bulletDamage = config.bulletDamage;
+            bulletSpeed = config.bulletSpeed;
+        }
 
         readonly Stack<Bullet> _free = new Stack<Bullet>(512);
         readonly List<Bullet> _active = new List<Bullet>(512);

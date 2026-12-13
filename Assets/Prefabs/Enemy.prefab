@@ -97,6 +97,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a16e770f74e45a46aab91fec3c68ce4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Speed: 1.6
-  Hp: 10
-  TouchDps: 12
+  config: {fileID: 11400000, guid: d7e4e94bf8c09ec4da2db56df4f812bb, type: 2}
+  speed: 1.6
+  maxHp: 10
+  touchDps: 12
+  separationRadius: 0.6
+  separationStrength: 2.5
