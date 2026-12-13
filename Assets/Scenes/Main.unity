@@ -609,13 +609,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 459e0e86343bf0a4b90cfab93f881f19, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  autoRunOnPlay: 0
+  autoRunOnPlay: 1
   enemyCounts: d0070000b80b0000a00f0000
   warmupSeconds: 3
   sampleSeconds: 15
   spawnRadius: 12
-  outputFileName: bench_L1.csv
-  quitWhenDone: 0
+  outputFileName: bench_L2a.csv
+  quitWhenDone: 1
 --- !u!4 &1567026893
 Transform:
   m_ObjectHideFlags: 0

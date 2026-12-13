@@ -15,6 +15,10 @@ namespace Overrun
         [SerializeField] float maxHp = 10f;
         [SerializeField] float touchDps = 12f;
 
+        [Header("分离力（避免叠在一起）")]
+        [SerializeField] float separationRadius = 0.6f;
+        [SerializeField] float separationStrength = 2.5f;
+
         /// <summary>在 EntityRegistry 里的下标，尾元素补位时用。</summary>
         public int RegistryIndex { get; set; }
 
@@ -63,8 +67,40 @@ namespace Overrun
             if (dist > 0.001f)
                 transform.position += (Vector3)(to / dist) * (speed * deltaTime);
 
+            ApplySeparation(deltaTime);
+
             if (dist < 0.55f && GameManager.I != null)
                 GameManager.I.Player.TakeDamage(touchDps * deltaTime);
+        }
+
+        /// <summary>
+        /// L2a 朴素分离：每个敌人遍历全体敌人算一次间距，O(n²)。
+        /// 读的是 EnemySnapshot 的缓存位置，避免 Transform 原生调用盖掉算法本身的代价。
+        /// </summary>
+        void ApplySeparation(float deltaTime)
+        {
+            var positions = EnemySnapshot.Positions;
+            int count = EnemySnapshot.Count;
+            Vector2 pos = transform.position;
+            Vector2 push = Vector2.zero;
+            float r2 = separationRadius * separationRadius;
+
+            for (int i = 0; i < count; i++)
+            {
+                Vector2 diff = pos - positions[i];
+                float d2 = diff.sqrMagnitude;
+                if (d2 > 0.0001f && d2 < r2)
+                {
+                    float d = Mathf.Sqrt(d2);
+                    push += diff / d * (1f - d / separationRadius);
+                }
+            }
+
+            if (push.sqrMagnitude > 0.0001f)
+            {
+                push = Vector2.ClampMagnitude(push, 1f);
+                transform.position += (Vector3)(push * (separationStrength * deltaTime));
+            }
         }
 
         public void TakeDamage(float damage)

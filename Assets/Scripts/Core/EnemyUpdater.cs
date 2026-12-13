@@ -14,6 +14,9 @@ namespace Overrun
 
         public static void Tick(float deltaTime)
         {
+            // 每帧只读一次 Transform，供分离力与空间索引共用
+            EnemySnapshot.Rebuild(EntityRegistry.Enemies);
+
             int bucket = Time.frameCount % Buckets;
             Pending[bucket] += deltaTime;
             float sliceDelta = Pending[bucket];
