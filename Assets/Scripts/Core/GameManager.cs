@@ -35,6 +35,9 @@ namespace Overrun
         void Update()
         {
             if (!IsOver) Elapsed += Time.deltaTime;
+
+            // L1：敌人不再各自 Update，由这里按时间片批量驱动
+            EnemyUpdater.Tick(Time.deltaTime);
         }
 
         public void AddKill()
@@ -56,11 +59,10 @@ namespace Overrun
             Elapsed = 0f;
             Kills = 0;
 
-            var enemies = FindObjectsOfType<Enemy>();
-            for (int i = 0; i < enemies.Length; i++) Destroy(enemies[i].gameObject);
-
-            var bullets = FindObjectsOfType<Bullet>();
-            for (int i = 0; i < bullets.Length; i++) Destroy(bullets[i].gameObject);
+            // L1：清场归还对象池，不再 Destroy（也顺手去掉两处 FindObjectsOfType）
+            if (spawner != null) spawner.ReleaseAll();
+            if (weapon != null) weapon.ReleaseAll();
+            EnemyUpdater.ResetSlices();
 
             if (player != null) player.ResetPlayer();
             if (spawner != null) spawner.RestartSpawn();

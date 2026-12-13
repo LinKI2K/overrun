@@ -1,13 +1,18 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Overrun
 {
     /// <summary>
-    /// 波次刷怪：随时间加快出怪频率与单批数量，敌人从画面外环形方向进入。
-    /// 敌人从场景里挂好的预制体实例化。
+    /// 波次刷怪 + 敌人对象池。
+    /// L1 改动：敌人不再每次 Instantiate/Destroy，而是从池里取、用完归还，
+    /// 出池时统一 ResetState（位置、血量、时间片、目标）。
+    /// 池子按需增长，但复用之后不再产生实例化开销。
     /// </summary>
     public class EnemySpawner : MonoBehaviour
     {
+        public static EnemySpawner Current;
+
         [Header("预制体与挂点")]
         [SerializeField] GameObject enemyPrefab;
         [SerializeField] Transform spawnRoot;
@@ -17,6 +22,7 @@ namespace Overrun
         [SerializeField] float minInterval = 0.08f;
         [SerializeField] float spawnRadius = 11f;
 
+        readonly Stack<Enemy> _free = new Stack<Enemy>(1024);
         float _timer;
         bool _stopped;
 
@@ -24,6 +30,16 @@ namespace Overrun
         {
             get { return spawnRadius; }
             set { spawnRadius = value; }
+        }
+
+        void Awake()
+        {
+            Current = this;
+        }
+
+        void OnDestroy()
+        {
+            if (Current == this) Current = null;
         }
 
         void Update()
@@ -63,13 +79,45 @@ namespace Overrun
 
         public void SpawnAt(Vector3 pos)
         {
+            Get(pos);
+        }
+
+        Enemy Get(Vector3 pos)
+        {
+            Enemy enemy = _free.Count > 0 ? _free.Pop() : Create();
+            if (enemy == null) return null;
+
+            enemy.transform.SetParent(spawnRoot != null ? spawnRoot : transform, false);
+            enemy.gameObject.SetActive(true);
+            enemy.ResetState(pos, EntityRegistry.NextSlice(EnemyUpdater.Buckets));
+            return enemy;
+        }
+
+        public void Release(Enemy enemy)
+        {
+            if (enemy == null) return;
+            if (!enemy.gameObject.activeSelf) return; // 防止重复归还
+            enemy.gameObject.SetActive(false);
+            _free.Push(enemy);
+        }
+
+        /// <summary>清场：把场上所有敌人归还池子。</summary>
+        public void ReleaseAll()
+        {
+            var list = EntityRegistry.Enemies;
+            for (int i = list.Count - 1; i >= 0; i--) Release(list[i]);
+        }
+
+        Enemy Create()
+        {
             if (enemyPrefab == null)
             {
                 Debug.LogError("[Overrun] EnemySpawner 的 enemyPrefab 没有赋值");
-                return;
+                return null;
             }
 
-            Instantiate(enemyPrefab, pos, Quaternion.identity, spawnRoot != null ? spawnRoot : transform);
+            var go = Instantiate(enemyPrefab, spawnRoot != null ? spawnRoot : transform);
+            return go.GetComponent<Enemy>();
         }
     }
 }

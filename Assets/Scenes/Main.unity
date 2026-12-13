@@ -610,11 +610,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   autoRunOnPlay: 0
-  enemyCounts: 00000000e8030000d0070000b80b0000a00f0000
+  enemyCounts: d0070000b80b0000a00f0000
   warmupSeconds: 3
   sampleSeconds: 15
   spawnRadius: 12
-  outputFileName: bench_v3.csv
+  outputFileName: bench_L1.csv
   quitWhenDone: 0
 --- !u!4 &1567026893
 Transform:

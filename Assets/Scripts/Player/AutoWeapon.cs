@@ -1,12 +1,14 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Overrun
 {
     /// <summary>
-    /// 自动索敌开火。
-    /// L0 故意保留朴素实现：每次开火都 FindObjectsOfType 全量扫描并分配数组。
-    /// 子弹从场景里挂好的预制体实例化，不做池化。
-    /// 这些「毛病」是后面四级优化的对照基线，别提前改。
+    /// 自动索敌开火 + 子弹对象池。
+    /// L1 改动：
+    ///   1. 索敌不再 FindObjectsOfType（每次都会分配新数组），改为遍历 EntityRegistry；
+    ///   2. 子弹不再 Instantiate/Destroy，改为池复用；
+    ///   3. 索敌结果缓存为「最近目标」，找不到目标时不产生任何分配。
     /// </summary>
     public class AutoWeapon : MonoBehaviour
     {
@@ -19,6 +21,9 @@ namespace Overrun
         [SerializeField] float interval = 0.12f;
         [SerializeField] float bulletDamage = 6f;
         [SerializeField] float bulletSpeed = 14f;
+
+        readonly Stack<Bullet> _free = new Stack<Bullet>(512);
+        readonly List<Bullet> _active = new List<Bullet>(512);
 
         float _timer;
 
@@ -42,19 +47,21 @@ namespace Overrun
 
         Enemy FindNearest()
         {
-            // L0 朴素实现：每次开火全量扫描 + 数组分配
-            var all = FindObjectsOfType<Enemy>();
+            var list = EntityRegistry.Enemies;
             Enemy best = null;
             float bestSqr = range * range;
             Vector2 self = transform.position;
 
-            for (int i = 0; i < all.Length; i++)
+            for (int i = 0; i < list.Count; i++)
             {
-                float sqr = ((Vector2)all[i].transform.position - self).sqrMagnitude;
+                var enemy = list[i];
+                if (enemy == null) continue;
+
+                float sqr = ((Vector2)enemy.transform.position - self).sqrMagnitude;
                 if (sqr < bestSqr)
                 {
                     bestSqr = sqr;
-                    best = all[i];
+                    best = enemy;
                 }
             }
             return best;
@@ -62,16 +69,49 @@ namespace Overrun
 
         void Fire(Enemy target)
         {
+            var bullet = GetBullet();
+            if (bullet == null) return;
+
+            Vector3 origin = muzzle != null ? muzzle.position : transform.position;
+            bullet.transform.position = origin;
+            bullet.Setup(target, bulletDamage, bulletSpeed, this);
+        }
+
+        Bullet GetBullet()
+        {
+            Bullet bullet = _free.Count > 0 ? _free.Pop() : CreateBullet();
+            if (bullet == null) return null;
+
+            bullet.gameObject.SetActive(true);
+            _active.Add(bullet);
+            return bullet;
+        }
+
+        public void Release(Bullet bullet)
+        {
+            if (bullet == null) return;
+            bullet.gameObject.SetActive(false);
+            _active.Remove(bullet);
+            _free.Push(bullet);
+        }
+
+        /// <summary>清场：把飞行中的子弹全部归还池子。</summary>
+        public void ReleaseAll()
+        {
+            for (int i = _active.Count - 1; i >= 0; i--) Release(_active[i]);
+        }
+
+        Bullet CreateBullet()
+        {
             if (bulletPrefab == null)
             {
                 Debug.LogError("[Overrun] AutoWeapon 的 bulletPrefab 没有赋值");
-                return;
+                return null;
             }
 
-            Vector3 origin = muzzle != null ? muzzle.position : transform.position;
-            var go = Instantiate(bulletPrefab, origin, Quaternion.identity);
-            var bullet = go.GetComponent<Bullet>();
-            if (bullet != null) bullet.Setup(target, bulletDamage, bulletSpeed);
+            // 不挂在玩家下面：玩家有 0.7 缩放，会连带缩放子弹
+            var go = Instantiate(bulletPrefab);
+            return go.GetComponent<Bullet>();
         }
     }
 }

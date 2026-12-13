@@ -56,10 +56,10 @@ namespace Overrun
 
             foreach (int target in enemyCounts)
             {
-                // 清场
+                // 清场（走对象池，不能 Destroy，否则池里会留空引用）
                 gm.Spawner.StopSpawning();
-                foreach (var e in FindObjectsOfType<Enemy>()) Destroy(e.gameObject);
-                foreach (var b in FindObjectsOfType<Bullet>()) Destroy(b.gameObject);
+                gm.Spawner.ReleaseAll();
+                gm.Weapon.ReleaseAll();
                 yield return null;
 
                 // 生成固定数量
@@ -71,7 +71,8 @@ namespace Overrun
                     var pos = new Vector3(Mathf.Cos(ang) * spawnRadius * 1.6f, Mathf.Sin(ang) * spawnRadius, 0f);
                     gm.Spawner.SpawnAt(pos);
                 }
-                foreach (var e in FindObjectsOfType<Enemy>()) e.Hp = 1e9f; // 打不死，数量恒定
+                var list = EntityRegistry.Enemies;
+                for (int i = 0; i < list.Count; i++) list[i].Hp = 1e9f; // 打不死，数量恒定
 
                 Debug.Log("[Bench] 档位 " + target + " 预热中");
                 yield return new WaitForSeconds(warmupSeconds);
