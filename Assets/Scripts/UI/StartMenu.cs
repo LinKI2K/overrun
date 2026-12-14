@@ -11,6 +11,7 @@ namespace Overrun
     public class StartMenu : MonoBehaviour
     {
         [SerializeField] Button startButton;
+        [SerializeField] Text saveSummaryText;
 
         void Awake()
         {
@@ -18,6 +19,7 @@ namespace Overrun
             Time.timeScale = 1f;
             if (startButton != null)
                 startButton.onClick.AddListener(StartGame);
+            RefreshSaveSummary();
         }
 
         void OnDestroy()
@@ -30,6 +32,22 @@ namespace Overrun
         {
             Time.timeScale = 1f;
             SceneManager.LoadScene("Main");
+        }
+
+        void RefreshSaveSummary()
+        {
+            if (saveSummaryText == null) return;
+
+            var data = SaveService.Load();
+            if (data.runs <= 0)
+            {
+                saveSummaryText.text = "还没有存档记录";
+                return;
+            }
+
+            saveSummaryText.text = string.Format(
+                "累计 {0} 局 · 总击杀 {1} · 最高波 {2} · 最佳评级 {3} · 最佳存活 {4:0}s",
+                data.runs, data.totalKills, data.bestWave, data.bestRating, data.bestSeconds);
         }
     }
 }

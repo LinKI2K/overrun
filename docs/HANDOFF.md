@@ -20,12 +20,12 @@
 
 | 文件 | 内容 |
 |---|---|
-| `Assets/Scripts/Systems/WaveDirector.cs` | 新增：波次状态机 + 战前补给 + 评级 + IMGUI 三选一 |
+| `Assets/Scripts/Systems/WaveDirector.cs` | 新增：波次状态机 + 战前补给 + 评级 |
 | `Assets/Editor/CardBootstrap.cs` | 新增：生成 12 张卡 / 卡池 / 三波表，挂 WaveDirector |
 | `Assets/Configs/Cards/*.asset` | 12 张卡（C/B/A/S 各 3 张） |
 | `Assets/Configs/CardPool_Core.asset`、`WaveTable_Standard.asset` | 卡池与波次表 |
-| `Assets/Scripts/UI/HUD.cs` | 布局调整：左上只留 HP/KILL/ENEMY/FPS；死亡与通关结算文案分开 |
 | `Assets/Scripts/UI/StartMenu.cs` | 开始界面交互控制器：只恢复 timeScale 并处理开始按钮，不再绘制 UI |
+| `Assets/Scripts/Core/SaveService.cs` | 局外存档：JSON + schemaVersion，保存跨局统计；`StartMenu` 会读档显示摘要 |
 | `Assets/Scripts/UI/CardSlotView.cs` | 单张补给卡的 UGUI 视图：只显示数据、上报点击，不做布局 |
 | `Assets/Scripts/UI/MainUIController.cs` | Main 场景 UGUI 状态控制器：HUD / 选卡 / 暂停 / 结算切换与 4Hz 文本刷新 |
 | `Assets/Scenes/Main.unity` | 已挂 Canvas + MainUIController；旧 `HUD` 组件已移除，`DebugStress` 保留 |
@@ -37,7 +37,6 @@
 | `Assets/Art/StartScene/IcefieldScroll.mat` | 长卷 Quad 用的 Unlit/Texture 材质 |
 | `Assets/Art/StartScene/SnowParticles.mat` | 雪花粒子用的 Sprites/Default 材质 |
 | `Assets/Scenes/StartScene.unity` | 新增：Build Settings 第一项；Canvas/EventSystem/标题/说明/按钮均为场景对象 |
-| `Assets/Editor/StartSceneBootstrap.cs` | ⚠️ 旧的一次性装配脚本，会重建旧版 StartScene，**不要随意运行**，否则会覆盖当前手动调好的界面 |
 | `Packages/manifest.json` | 新增 Unity 官方 UGUI 包 `com.unity.ugui` 1.0.0 |
 | `Assets/Scripts/Core/GameManager.cs` | 死亡锁时间；通关与死亡区分；重开还原属性并重置到第一波 |
 | `Assets/Scripts/Debug/DebugStress.cs` | R 只在死亡后重开、通关后返回 StartScene；选卡阶段忽略 R |
@@ -49,7 +48,8 @@
 
 ```
 Assets/
-  Scenes/Main.unity          装配式场景（相机/Player/EnemySpawner/GameManager/HUD/Benchmark/WaveDirector）
+  Scenes/StartScene.unity      开始界面（Canvas + StartMenu + 标题摆动 + 冰原长卷 + 雪花）
+  Scenes/Main.unity            局内场景（相机/Player/EnemySpawner/GameManager/WaveDirector/Canvas）
   Prefabs/                   Enemy.prefab、Bullet.prefab
   Configs/                   所有数值资产（SO）
     Enemy_Basic / Weapon_Basic / Wave_Default   P1 抽离的三份配置
@@ -61,11 +61,10 @@ Assets/
     Player/     PlayerController、AutoWeapon（对象池 + 索敌）
     Combat/     Bullet（池化，命中或超时归还）
     Systems/    WaveDirector（P2 新增）
-    UI/         HUD（IMGUI，4Hz 缓存文本避免 GC）
+    UI/         MainUIController / CardSlotView / StartMenu / TitleIdleSway / IcefieldScroll / IcefieldSnowFitter
     Debug/      BenchmarkRunner、DebugStress
     Config/     EnemyConfig / WeaponConfig / WaveConfig（P1）、CardConfig / WaveDefinition / WaveTable / CardPool（P2）
   Editor/
-    ProjectSetup.cs   一次搭场景（Tools/Overrun/Rebuild Scene）
     BuildScript.cs    打 Windows Development Build
     ConfigBootstrap.cs 建 P1 配置并接线 + 校验器
     CardBootstrap.cs  建 P2 卡与波次表并接线
@@ -116,18 +115,16 @@ Assets/
 | 评级阈值偏严 | `score = 0.5×击杀比 + 0.5×生命比`，S 档需 ≥0.85，实战很难拿到 |
 | 卡池要求每档 ≥3 张 | `CardPool.Draw` 抽 3 张不重复，某档不足 3 张就只会给 2 张 |
 | 三波打完走的是旧流程 | `WaveDirector.Finish()` 只是调 `GameManager.GameOver()`，没有独立结算界面 |
-| 局内 IMGUI 界面是临时的 | StartScene 已用 UGUI；局内 HUD、选卡、结算仍由 IMGUI 绘制，P3 统一换 UGUI |
+| 局内 IMGUI 已替换 | Main 场景 HUD / 选卡 / 暂停 / 结算均已切到 UGUI |
 | 卡片数值叠加无上限 | 没有对同一张卡的重复次数做限制 |
 | 卡池权重随机目前失效 | 每档只有 3 张卡，`Draw` 固定抽 3 张，实际每波都会给出整档全部卡 |
 | 敌人速度疑似调试残留 | `Enemy_Basic.asset` 的 `speed` 当前为 8，P1 基线是 1.6，提交前确认是否恢复 |
 
 ## 九、下一步（按优先级）
 
-1. **验证 P2**：选卡 → 30 秒 → 结算 → 下一波卡品质变化，跑满三波
-2. **P3 UGUI**：主菜单 / 局内 HUD / 暂停 / 结算四状态，替换所有 IMGUI
-3. **P4 存档**：局外成长 + JSON（带 schemaVersion）
-4. **P5 打磨**：伤害数字、受击反馈、音效、首局引导
-5. 收尾：录屏、仓库转公开、README 补「完整游戏」章节、简历加一条玩法闭环
+1. **P4 存档**：局外成长 + JSON（带 schemaVersion）
+2. **P5 打磨**：伤害数字、受击反馈、音效、首局引导
+3. 收尾：录屏、仓库转公开、README 补「完整游戏」章节、简历加一条玩法闭环
 
 ## 十、踩过的坑（别重复踩）
 

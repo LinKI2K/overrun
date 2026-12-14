@@ -55,6 +55,11 @@ namespace Overrun
             RunCompleted = false;
             Time.timeScale = 0f;
             if (spawner != null) spawner.StopSpawning();
+
+            var wave = waveDirector != null ? waveDirector.WaveNumber : 1;
+            var rating = waveDirector != null ? waveDirector.LastRating.ToString() : CardRarity.C.ToString();
+            SaveService.RecordRun(wave, Elapsed, Kills, rating);
+
             Debug.Log("[Overrun] 玩家死亡 存活 " + Elapsed.ToString("0.0") + "s 击杀 " + Kills);
         }
 
@@ -66,6 +71,11 @@ namespace Overrun
             RunCompleted = true;
             Time.timeScale = 0f;
             if (spawner != null) spawner.StopSpawning();
+
+            var wave = waveDirector != null ? waveDirector.WaveNumber : 1;
+            var rating = waveDirector != null ? waveDirector.LastRating.ToString() : CardRarity.C.ToString();
+            SaveService.RecordRun(wave, Elapsed, Kills, rating);
+
             Debug.Log("[Overrun] 三波完成 存活 " + Elapsed.ToString("0.0") + "s 击杀 " + Kills);
         }
 
