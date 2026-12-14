@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Overrun
 {
@@ -15,8 +16,14 @@ namespace Overrun
                     for (int i = 0; i < 100; i++) GameManager.I.Spawner.SpawnOne();
             }
 
-            if (Input.GetKeyDown(KeyCode.R) && GameManager.I != null)
-                GameManager.I.Restart();
+            // 选卡与战斗阶段忽略 R；只有死亡或通关后的结算界面才响应。
+            if (Input.GetKeyDown(KeyCode.R) && GameManager.I != null && GameManager.I.IsOver)
+            {
+                if (GameManager.I.RunCompleted)
+                    SceneManager.LoadScene("StartScene");
+                else
+                    GameManager.I.Restart();
+            }
         }
     }
 }

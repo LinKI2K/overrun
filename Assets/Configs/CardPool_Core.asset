@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b14f8eb13b355844b92ed0766251fc47, type: 3}
+  m_Name: CardPool_Core
+  m_EditorClassIdentifier: 
+  cards:
+  - {fileID: 11400000, guid: 63ce833f3e1eefc44a4225e8565a6f19, type: 2}
+  - {fileID: 11400000, guid: d7b6fef5d0b5b8d43b817ffbd1d3a845, type: 2}
+  - {fileID: 11400000, guid: 9275269fe6609834785c63df9ddff907, type: 2}
+  - {fileID: 11400000, guid: a177872016a03df4ebac1d1dcca76b4d, type: 2}
+  - {fileID: 11400000, guid: a5e5dd81c8c0c254b940fb2472b870cc, type: 2}
+  - {fileID: 11400000, guid: 8c259bd9d993d8e4db9798284824f762, type: 2}
+  - {fileID: 11400000, guid: 3d6a23f21dccd464ab8948f3e677d8b6, type: 2}
+  - {fileID: 11400000, guid: 28341f6422c185e42a44f4ad8a161782, type: 2}
+  - {fileID: 11400000, guid: 47ea0fcd305f650479a321940157ce4f, type: 2}
+  - {fileID: 11400000, guid: 64294b7b6b0415c469fdbcd7ec8c0261, type: 2}
+  - {fileID: 11400000, guid: a394e01ba5d29fb4cb5438a5b7f2957c, type: 2}
+  - {fileID: 11400000, guid: 0104c6256371bdb499b365b06f9c880e, type: 2}

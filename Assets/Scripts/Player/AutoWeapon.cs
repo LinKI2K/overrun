@@ -51,6 +51,23 @@ namespace Overrun
             set { range = value; }
         }
 
+        /// <summary>重开时从配置还原所有运行期属性，清除上一局补给卡的加成。</summary>
+        public void ResetRuntimeModifiers()
+        {
+            ApplyConfig();
+            _timer = 0f;
+        }
+
+        // —— 战前补给卡的接口：改的是运行期字段，不动配置资产 ——
+        public void MultiplyDamage(float mul) { bulletDamage *= Mathf.Max(0f, mul); }
+        public void MultiplyRange(float mul) { range *= Mathf.Max(0f, mul); }
+
+        /// <summary>mul = 1.2 表示射速提升 20%，即间隔除以 1.2。</summary>
+        public void MultiplyFireRate(float mul)
+        {
+            interval = Mathf.Max(0.04f, interval / Mathf.Max(0.01f, mul));
+        }
+
         void Update()
         {
             if (GameManager.I != null && GameManager.I.IsOver) return;

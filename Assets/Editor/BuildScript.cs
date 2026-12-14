@@ -19,7 +19,7 @@ namespace Overrun.EditorTools
         {
             var options = new BuildPlayerOptions
             {
-                scenes = new[] { "Assets/Scenes/Main.unity" },
+                scenes = new[] { "Assets/Scenes/StartScene.unity", "Assets/Scenes/Main.unity" },
                 locationPathName = OutputPath,
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.Development

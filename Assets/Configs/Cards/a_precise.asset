@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4a8900485c6e3945b71ea3224b26220, type: 3}
+  m_Name: a_precise
+  m_EditorClassIdentifier: 
+  id: a_precise
+  title: "\u7CBE\u51C6"
+  description: "\u4F24\u5BB3 +15%\uFF0C\u5C04\u7A0B +15%"
+  rarity: 2
+  damageMul: 1.15
+  fireRateMul: 1
+  rangeMul: 1.15
+  moveSpeedMul: 1
+  healPercent: 0
+  weight: 1

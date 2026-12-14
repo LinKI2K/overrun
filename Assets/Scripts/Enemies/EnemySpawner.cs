@@ -80,6 +80,17 @@ namespace Overrun
             _stopped = true;
         }
 
+        /// <summary>按波次定义覆盖出怪节奏（波次表里加一行即可换难度曲线）。</summary>
+        public void ApplyWave(WaveDefinition wave)
+        {
+            if (wave == null) return;
+            baseInterval = wave.baseInterval;
+            minInterval = wave.minInterval;
+            spawnRadius = wave.spawnRadius;
+            batchStepSeconds = wave.batchStepSeconds;
+            intervalDecayPerSecond = wave.intervalDecayPerSecond;
+        }
+
         public void RestartSpawn()
         {
             _stopped = false;

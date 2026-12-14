@@ -13,8 +13,10 @@ namespace Overrun
         [SerializeField] PlayerController player;
         [SerializeField] AutoWeapon weapon;
         [SerializeField] EnemySpawner spawner;
+        [SerializeField] WaveDirector waveDirector;
 
         public bool IsOver { get; private set; }
+        public bool RunCompleted { get; private set; }
         public float Elapsed { get; private set; }
         public int Kills { get; private set; }
 
@@ -30,6 +32,7 @@ namespace Overrun
             if (player == null) player = FindObjectOfType<PlayerController>();
             if (weapon == null) weapon = FindObjectOfType<AutoWeapon>();
             if (spawner == null) spawner = FindObjectOfType<EnemySpawner>();
+            if (waveDirector == null) waveDirector = FindObjectOfType<WaveDirector>();
         }
 
         void Update()
@@ -49,13 +52,28 @@ namespace Overrun
         {
             if (IsOver) return;
             IsOver = true;
+            RunCompleted = false;
+            Time.timeScale = 0f;
             if (spawner != null) spawner.StopSpawning();
-            Debug.Log("[Overrun] GameOver 存活 " + Elapsed.ToString("0.0") + "s 击杀 " + Kills);
+            Debug.Log("[Overrun] 玩家死亡 存活 " + Elapsed.ToString("0.0") + "s 击杀 " + Kills);
+        }
+
+        /// <summary>三波全部完成，与玩家死亡区分；结算界面按 R 返回开始场景。</summary>
+        public void CompleteRun()
+        {
+            if (IsOver) return;
+            IsOver = true;
+            RunCompleted = true;
+            Time.timeScale = 0f;
+            if (spawner != null) spawner.StopSpawning();
+            Debug.Log("[Overrun] 三波完成 存活 " + Elapsed.ToString("0.0") + "s 击杀 " + Kills);
         }
 
         public void Restart()
         {
+            Time.timeScale = 1f;
             IsOver = false;
+            RunCompleted = false;
             Elapsed = 0f;
             Kills = 0;
 
@@ -63,9 +81,16 @@ namespace Overrun
             if (spawner != null) spawner.ReleaseAll();
             if (weapon != null) weapon.ReleaseAll();
             EnemyUpdater.ResetSlices();
+            Enemy.RuntimeHpMul = 1f;
+            Enemy.RuntimeSpeedMul = 1f;
 
             if (player != null) player.ResetPlayer();
-            if (spawner != null) spawner.RestartSpawn();
+            if (weapon != null) weapon.ResetRuntimeModifiers();
+
+            if (waveDirector != null)
+                waveDirector.ResetRun();
+            else if (spawner != null)
+                spawner.RestartSpawn();
         }
     }
 }

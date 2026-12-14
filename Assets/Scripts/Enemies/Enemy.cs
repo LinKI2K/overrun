@@ -13,6 +13,10 @@ namespace Overrun
         /// <summary>当前分离半径，供空间索引决定格子边长（所有敌人共用一份配置）。</summary>
         public static float CurrentSeparationRadius = 0.6f;
 
+        /// <summary>波次难度倍率，由 WaveDirector 在每波开始时设置。</summary>
+        public static float RuntimeHpMul = 1f;
+        public static float RuntimeSpeedMul = 1f;
+
         [Header("配置")]
         [SerializeField] EnemyConfig config;
 
@@ -44,7 +48,7 @@ namespace Overrun
         {
             ApplyConfig();
             transform.position = position;
-            _hp = maxHp;
+            _hp = maxHp * RuntimeHpMul;
             Slice = slice;
             _target = GameManager.I != null && GameManager.I.Player != null
                 ? GameManager.I.Player.transform
@@ -91,7 +95,7 @@ namespace Overrun
             float dist = to.magnitude;
 
             if (dist > 0.001f)
-                transform.position += (Vector3)(to / dist) * (speed * deltaTime);
+                transform.position += (Vector3)(to / dist) * (speed * RuntimeSpeedMul * deltaTime);
 
             ApplySeparation(deltaTime);
 

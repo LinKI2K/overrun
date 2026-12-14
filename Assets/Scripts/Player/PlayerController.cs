@@ -22,8 +22,11 @@ namespace Overrun
         /// <summary>跑分时打开，避免玩家中途死亡导致采样中断。</summary>
         public bool Invincible;
 
+        float _initialSpeed;
+
         void Awake()
         {
+            _initialSpeed = speed;
             Hp = maxHp;
         }
 
@@ -55,8 +58,24 @@ namespace Overrun
 
         public void ResetPlayer()
         {
+            ResetRuntimeModifiers();
+        }
+
+        /// <summary>还原场景中设定的初始属性，并清除上一局补给卡的加成。</summary>
+        public void ResetRuntimeModifiers()
+        {
+            speed = _initialSpeed;
             Hp = maxHp;
             transform.position = Vector3.zero;
+        }
+
+        // —— 战前补给卡的接口 ——
+        public void MultiplyMoveSpeed(float mul) { speed *= Mathf.Max(0f, mul); }
+
+        public void Heal(float percent)
+        {
+            if (percent <= 0f) return;
+            Hp = Mathf.Min(maxHp, Hp + maxHp * percent);
         }
     }
 }

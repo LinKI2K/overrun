@@ -37,7 +37,7 @@ namespace Overrun
             var gm = GameManager.I;
             if (gm == null || gm.Player == null) return;
 
-            _line1 = string.Format("HP {0:0}    TIME {1:0.0}s    KILL {2}", gm.Player.Hp, gm.Elapsed, gm.Kills);
+            _line1 = string.Format("HP {0:0}    KILL {1}", gm.Player.Hp, gm.Kills);
             _line2 = string.Format("ENEMY {0}    FPS {1:0}", Enemy.Alive, _fps);
         }
 
@@ -52,11 +52,16 @@ namespace Overrun
 
             GUI.Label(new Rect(12f, 10f, 600f, 26f), _line1, _style);
             GUI.Label(new Rect(12f, 34f, 600f, 26f), _line2, _style);
-            GUI.Label(new Rect(12f, 58f, 700f, 26f), "WASD 移动 · 自动攻击 · F2 加 100 敌 · R 重开", _style);
+            GUI.Label(new Rect(12f, Screen.height - 34f, 760f, 26f), "WASD 移动 · 自动攻击 · F2 加敌 · R 死亡重开 / 通关返回", _style);
 
             var gm = GameManager.I;
             if (gm != null && gm.IsOver)
-                GUI.Label(new Rect(0f, Screen.height * 0.5f - 30f, Screen.width, 60f), "GAME OVER  ——  按 R 重开", _center);
+            {
+                string result = gm.RunCompleted
+                    ? "RUN COMPLETE  ——  按 R 返回开始界面"
+                    : "YOU DIED  ——  按 R 从第一波重开";
+                GUI.Label(new Rect(0f, Screen.height * 0.5f - 30f, Screen.width, 60f), result, _center);
+            }
         }
     }
 }

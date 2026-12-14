@@ -91,7 +91,19 @@ namespace Overrun.EditorTools
                 AssetDatabase.CreateFolder("Assets", "Scenes");
 
             EditorSceneManager.SaveScene(scene, ScenePath);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+
+            if (System.IO.File.Exists(StartSceneBootstrap.StartScenePath))
+            {
+                EditorBuildSettings.scenes = new[]
+                {
+                    new EditorBuildSettingsScene(StartSceneBootstrap.StartScenePath, true),
+                    new EditorBuildSettingsScene(ScenePath, true)
+                };
+            }
+            else
+            {
+                EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            }
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
@@ -110,6 +122,7 @@ namespace Overrun.EditorTools
             // 必须开，否则 Unity 窗口失焦时播放循环直接停住（性能测试会全线失真）
             PlayerSettings.runInBackground = true;
 
+            StartSceneBootstrap.Run();
             BuildScene();
         }
 
