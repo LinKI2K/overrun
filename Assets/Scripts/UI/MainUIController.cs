@@ -20,9 +20,9 @@ namespace Overrun
         [SerializeField] GameObject pausePanel;
         [SerializeField] GameObject resultPanel;
 
-        [Header("HUD 文本")]
-        [SerializeField] Text statsText;
-        [SerializeField] Text waveText;
+        [Header("HUD")]
+        [SerializeField] Slider hpSlider;
+        [SerializeField] Text timerText;
         [SerializeField] Text eventText;
 
         [Header("卡片")]
@@ -38,15 +38,18 @@ namespace Overrun
         [SerializeField] Button startMenuButton;
 
         bool _paused;
-        float _fps;
-        float _fpsAcc;
-        int _fpsFrames;
         float _statsTimer;
 
         void Awake()
         {
             if (waveDirector == null) waveDirector = FindObjectOfType<WaveDirector>();
             if (gameManager == null) gameManager = FindObjectOfType<GameManager>();
+
+            if (hpSlider != null)
+            {
+                hpSlider.minValue = 0f;
+                hpSlider.maxValue = 1f;
+            }
 
             if (pauseButton != null) pauseButton.onClick.AddListener(TogglePause);
             if (resumeButton != null) resumeButton.onClick.AddListener(Resume);
@@ -76,15 +79,6 @@ namespace Overrun
 
         void Update()
         {
-            _fpsAcc += Time.unscaledDeltaTime;
-            _fpsFrames++;
-            if (_fpsAcc >= 0.25f)
-            {
-                _fps = _fpsFrames / _fpsAcc;
-                _fpsAcc = 0f;
-                _fpsFrames = 0;
-            }
-
             _statsTimer -= Time.unscaledDeltaTime;
             if (_statsTimer <= 0f)
             {
@@ -117,16 +111,15 @@ namespace Overrun
             if (gameManager == null) return;
             var player = gameManager.Player;
 
-            if (statsText != null)
-                statsText.text = player != null
-                    ? string.Format("HP {0:0}    KILL {1}\nENEMY {2}    FPS {3:0}",
-                        player.Hp, gameManager.Kills, Enemy.Alive, _fps)
-                    : string.Format("KILL {0}\nENEMY {1}    FPS {2:0}",
-                        gameManager.Kills, Enemy.Alive, _fps);
+            if (hpSlider != null)
+                hpSlider.value = player != null && player.MaxHp > 0f
+                    ? Mathf.Clamp01(player.Hp / player.MaxHp)
+                    : 0f;
 
-            if (waveText != null && waveDirector != null)
-                waveText.text = string.Format("第 {0} 波    {1:0.0}s",
-                    waveDirector.WaveNumber, waveDirector.WaveTimeLeft);
+            if (timerText != null)
+                timerText.text = waveDirector != null
+                    ? waveDirector.WaveTimeLeft.ToString("0.0") + "s"
+                    : "";
         }
 
         void RefreshPanels()
@@ -160,7 +153,6 @@ namespace Overrun
 
         bool CanPause()
         {
-            if (_paused) return false;
             if (gameManager != null && gameManager.IsOver) return false;
             return waveDirector == null || !waveDirector.IsCardSelect;
         }
