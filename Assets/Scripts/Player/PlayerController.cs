@@ -15,6 +15,11 @@ namespace Overrun
         [SerializeField] Vector2 arenaHalfSize = new Vector2(16f, 9f);
         [SerializeField] float edgePadding = 0.6f;
 
+        [Header("动画")]
+        [SerializeField] Animator animator;
+
+        static readonly int IsMovingHash = Animator.StringToHash("IsMoving");
+
         public float MaxHp => maxHp;
         public float Hp { get; private set; }
         public float Speed => speed;
@@ -23,16 +28,23 @@ namespace Overrun
         public bool Invincible;
 
         float _initialSpeed;
+        bool _moving = true;
 
         void Awake()
         {
             _initialSpeed = speed;
             Hp = maxHp;
+            if (animator == null) animator = GetComponent<Animator>();
+            SetMoving(false);
         }
 
         void Update()
         {
-            if (GameManager.I != null && GameManager.I.IsOver) return;
+            if (GameManager.I != null && GameManager.I.IsOver)
+            {
+                SetMoving(false);
+                return;
+            }
 
             var input = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
             if (input.sqrMagnitude > 1f) input.Normalize();
@@ -41,6 +53,8 @@ namespace Overrun
             p.x = Mathf.Clamp(p.x, -arenaHalfSize.x + edgePadding, arenaHalfSize.x - edgePadding);
             p.y = Mathf.Clamp(p.y, -arenaHalfSize.y + edgePadding, arenaHalfSize.y - edgePadding);
             transform.position = p;
+
+            SetMoving(input.sqrMagnitude > 0.001f);
         }
 
         public void TakeDamage(float dmg)
@@ -59,6 +73,14 @@ namespace Overrun
         public void ResetPlayer()
         {
             ResetRuntimeModifiers();
+            SetMoving(false);
+        }
+
+        void SetMoving(bool moving)
+        {
+            if (_moving == moving) return;
+            _moving = moving;
+            if (animator != null) animator.SetBool(IsMovingHash, moving);
         }
 
         /// <summary>还原场景中设定的初始属性，并清除上一局补给卡的加成。</summary>
