@@ -17,6 +17,10 @@ namespace Overrun
 
         [Header("动画")]
         [SerializeField] Animator animator;
+        // idle 切图 pivot 在底部、walk 在中心，切换时靠该节点上移半格抵消锚点差异。
+        [SerializeField] Transform visual;
+        [SerializeField] float walkPivotOffset = 0.48f;
+        [SerializeField] SpriteRenderer spriteRenderer;
 
         static readonly int IsMovingHash = Animator.StringToHash("IsMoving");
 
@@ -29,13 +33,17 @@ namespace Overrun
 
         float _initialSpeed;
         bool _moving = true;
+        bool _facingRight = true;
 
         void Awake()
         {
             _initialSpeed = speed;
             Hp = maxHp;
-            if (animator == null) animator = GetComponent<Animator>();
+            if (animator == null) animator = GetComponentInChildren<Animator>();
+            if (spriteRenderer == null)
+                spriteRenderer = visual != null ? visual.GetComponent<SpriteRenderer>() : GetComponentInChildren<SpriteRenderer>();
             SetMoving(false);
+            SetFacing(1f);
         }
 
         void Update()
@@ -55,6 +63,16 @@ namespace Overrun
             transform.position = p;
 
             SetMoving(input.sqrMagnitude > 0.001f);
+            if (Mathf.Abs(input.x) > 0.01f) SetFacing(input.x);
+        }
+
+        /// <summary>按水平输入翻转渲染节点，纯上下移动保持当前朝向。</summary>
+        void SetFacing(float horizontal)
+        {
+            bool right = horizontal >= 0f;
+            if (_facingRight == right) return;
+            _facingRight = right;
+            if (spriteRenderer != null) spriteRenderer.flipX = !right;
         }
 
         public void TakeDamage(float dmg)
@@ -74,6 +92,7 @@ namespace Overrun
         {
             ResetRuntimeModifiers();
             SetMoving(false);
+            SetFacing(1f);
         }
 
         void SetMoving(bool moving)
@@ -81,6 +100,10 @@ namespace Overrun
             if (_moving == moving) return;
             _moving = moving;
             if (animator != null) animator.SetBool(IsMovingHash, moving);
+            // walk 切图 pivot 在中心、idle 在底部，形态切换时图像会相对节点下沉半格。
+            // 只偏移渲染节点，Player 的真实坐标与碰撞/发射点都不受影响。
+            if (visual != null)
+                visual.localPosition = new Vector3(0f, moving ? walkPivotOffset : 0f, 0f);
         }
 
         /// <summary>还原场景中设定的初始属性，并清除上一局补给卡的加成。</summary>
