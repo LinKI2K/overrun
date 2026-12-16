@@ -85,6 +85,12 @@ namespace Overrun
             _eventLeft = 2.5f;
         }
 
+        void ClearArena()
+        {
+            if (spawner != null) spawner.ReleaseAll();
+            if (weapon != null) weapon.ReleaseAll();
+        }
+
         void BeginWave()
         {
             var wave = waveTable != null ? waveTable.Get(_waveIndex) : null;
@@ -93,6 +99,8 @@ namespace Overrun
                 Finish();
                 return;
             }
+
+            ClearArena();
 
             // 难度倍率
             Enemy.RuntimeHpMul = wave.enemyHpMul;

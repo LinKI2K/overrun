@@ -31,6 +31,7 @@ namespace Overrun
 
         /// <summary>在 EntityRegistry 里的下标，尾元素补位时用。</summary>
         public int RegistryIndex { get; set; }
+        public int SpawnId { get; private set; }
 
         /// <summary>时间片编号（0..Buckets-1）。</summary>
         public int Slice { get; set; }
@@ -46,6 +47,7 @@ namespace Overrun
 
         public void ResetState(Vector3 position, int slice)
         {
+            SpawnId++;
             ApplyConfig();
             transform.position = position;
             _hp = maxHp * RuntimeHpMul;
@@ -135,6 +137,9 @@ namespace Overrun
 
         public void TakeDamage(float damage)
         {
+            if (!gameObject.activeInHierarchy) return;
+            if (_hp <= 0f) return;
+
             _hp -= damage;
             if (_hp <= 0f) Die();
         }

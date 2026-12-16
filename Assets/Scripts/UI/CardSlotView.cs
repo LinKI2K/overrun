@@ -11,8 +11,8 @@ namespace Overrun
         [Header("引用")]
         [SerializeField] Text titleText;
         [SerializeField] Text descText;
-        [SerializeField] Text keyText;
         [SerializeField] Image borderImage;
+        [SerializeField] Image iconImage;
 
         [Header("品质卡框")]
         [SerializeField] Sprite cFrame;
@@ -38,11 +38,17 @@ namespace Overrun
 
             if (titleText != null) titleText.text = card.title;
             if (descText != null) descText.text = card.description;
-            if (keyText != null) keyText.text = "按 " + (index + 1) + " 选择";
             if (borderImage != null)
             {
                 borderImage.sprite = GetFrameSprite(card.rarity);
                 borderImage.color = Color.white;
+            }
+
+            if (iconImage != null)
+            {
+                iconImage.sprite = card.icon;
+                iconImage.color = Color.white;
+                iconImage.enabled = card.icon != null;
             }
         }
 

@@ -16,6 +16,7 @@ MonoBehaviour:
   title: "\u730E\u6740"
   description: "\u5C04\u7A0B +40%\uFF0C\u4F24\u5BB3 +20%"
   rarity: 3
+  icon: {fileID: 21300000, guid: 963f3f5365aea934d8ce158993a20e06, type: 3}
   damageMul: 1.2
   fireRateMul: 1
   rangeMul: 1.4

@@ -23,6 +23,15 @@ namespace Overrun
         [SerializeField] string outputFileName = "bench.csv";
         [SerializeField] bool quitWhenDone = false;
 
+        // 采样期只用预分配缓冲存原始值，格式化一律留到采样结束后。
+        // 否则 string.Format + AppendLine 每帧的分配会被下一帧的 GC recorder 读走，污染数据。
+        const int MaxFrames = 8192;
+        readonly float[] _frameMsBuf = new float[MaxFrames];
+        readonly float[] _behMsBuf = new float[MaxFrames];
+        readonly float[] _renMsBuf = new float[MaxFrames];
+        readonly float[] _gcBuf = new float[MaxFrames];
+        readonly int[] _enemyBuf = new int[MaxFrames];
+
         void Start()
         {
             if (autoRunOnPlay) StartCoroutine(RunAll());
@@ -84,19 +93,28 @@ namespace Overrun
 
                 int frame = 0;
                 float elapsed = 0f;
-                while (elapsed < sampleSeconds)
+                while (elapsed < sampleSeconds && frame < MaxFrames)
                 {
                     yield return null;
                     elapsed += Time.unscaledDeltaTime;
 
-                    float ms = Time.unscaledDeltaTime * 1000f;
-                    float behMs = behRec.Valid ? behRec.LastValue / 1000000f : -1f;
-                    float renMs = renderRec.Valid ? renderRec.LastValue / 1000000f : -1f;
-                    float gc = gcRec.Valid ? gcRec.LastValue : (gcFallback.Valid ? gcFallback.LastValue : 0f);
-
-                    sb.AppendLine(string.Format("{0},{1},{2:F3},{3:F3},{4:F3},{5:F0},{6}",
-                        target, frame, ms, behMs, renMs, gc, Enemy.Alive));
+                    // 只写托管数组，不在采样期做任何字符串/对象分配
+                    _frameMsBuf[frame] = Time.unscaledDeltaTime * 1000f;
+                    _behMsBuf[frame] = behRec.Valid ? behRec.LastValue / 1000000f : -1f;
+                    _renMsBuf[frame] = renderRec.Valid ? renderRec.LastValue / 1000000f : -1f;
+                    _gcBuf[frame] = gcRec.Valid ? gcRec.LastValue : (gcFallback.Valid ? gcFallback.LastValue : 0f);
+                    _enemyBuf[frame] = Enemy.Alive;
                     frame++;
+                }
+
+                if (frame >= MaxFrames && elapsed < sampleSeconds)
+                    Debug.LogWarning("[Bench] 采样达到缓冲上限 " + MaxFrames + " 帧，本档数据被截断");
+
+                // 采样已经停止，此刻的格式化分配不会再进入任何 GC 读数
+                for (int i = 0; i < frame; i++)
+                {
+                    sb.AppendLine(string.Format("{0},{1},{2:F3},{3:F3},{4:F3},{5:F0},{6}",
+                        target, i, _frameMsBuf[i], _behMsBuf[i], _renMsBuf[i], _gcBuf[i], _enemyBuf[i]));
                 }
 
                 gcRec.Dispose();

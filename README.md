@@ -154,23 +154,27 @@
 ```
 Assets/
 ├── Scenes/
+│   ├── StartScene.unity
 │   └── Main.unity
 ├── Scripts/
-│   ├── Core/            游戏循环、波次调度、计时与结算
-│   ├── Entities/        玩家、敌人、子弹（共用实体基类与对象池）
-│   ├── Combat/          索敌、伤害结算、命中判定
-│   ├── Systems/         对象池、空间哈希、事件中心
-│   ├── UI/              主界面、结算、性能面板
-│   └── Config/          ScriptableObject 配置（武器、敌人、波次曲线）
-├── Art/                 图集与素材来源说明
-└── Docs/                gameplay 截图与录屏
+│   ├── Core/            GameManager、EnemyUpdater、EntityRegistry、SpatialHash、SaveService、CameraFollow
+│   ├── Player/          PlayerController、AutoWeapon
+│   ├── Enemies/         Enemy、EnemySpawner
+│   ├── Combat/          Bullet
+│   ├── Systems/         WaveDirector
+│   ├── UI/              MainUIController、CardSlotView、StartMenu、标题摆动、冰原长卷、雪花
+│   └── Config/          ScriptableObject 配置（敌人、武器、波次、卡牌、卡池）
+├── Editor/              BuildScript、ConfigBootstrap、CardBootstrap
+└── docs/                性能数据、美术需求清单、交接文档
 ```
 
 设计约束（写清楚，面试会问）：
 
-- 实体数据与表现分离：数值在纯 C# 数据结构里跑，MonoBehaviour 只负责同步到 Transform 与 Sprite。
-- 配置全部走 ScriptableObject，新增一种敌人或武器不改代码。
-- 系统之间通过事件中心通信，不互相直接引用。
+- 数值配置全部走 ScriptableObject，运行期字段作为工作副本，卡牌只改副本不改资产。
+- 敌人不各自 Update，由 `EnemyUpdater` 按时间片集中调度。
+- 核心系统用静态单例 + 场景引用直连，事件中心是后续重构方向，不是当前实现。
+- 存档用 JSON + schemaVersion，写临时文件后原子替换。
+- 新增敌人 / 武器 / 卡牌 / 波次不改核心代码，只加配置资产。
 
 ---
 
@@ -203,7 +207,7 @@ Assets/
 
 - 美术使用第三方免费素材（来源与许可见 `Assets/Art/CREDITS.md`）
 - 只在 PC 与浏览器端验证，未做移动端适配与功耗测试
-- 未实现存档与多角色，超出本次验证范围
+- 已实现 JSON 存档；多角色与局外成长扩展未做
 - Job System 只在 L4 分支验证，未合入主分支
 
 ---

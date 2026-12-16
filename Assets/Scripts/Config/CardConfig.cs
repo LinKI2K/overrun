@@ -23,6 +23,9 @@ namespace Overrun
         [TextArea] public string description = "";
         public CardRarity rarity = CardRarity.C;
 
+        [Tooltip("卡槽内叠加显示的 64×64 图标（Point / 无压缩 / 无 Mip Map）")]
+        public Sprite icon;
+
         [Header("效果（1 表示不变）")]
         public float damageMul = 1f;
         public float fireRateMul = 1f;

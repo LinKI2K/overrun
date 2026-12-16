@@ -8,7 +8,11 @@ namespace Overrun
     /// </summary>
     public class Bullet : MonoBehaviour
     {
+        // 命中半径（米）。同时作为横向窗口：偏离弹道超过这个距离不算命中。
+        const float HitRadius = 0.45f;
+
         Enemy _target;
+        int _targetSpawnId;
         AutoWeapon _pool;
         float _damage;
         float _speed;
@@ -18,6 +22,7 @@ namespace Overrun
         public void Setup(Enemy target, float damage, float speed, AutoWeapon pool)
         {
             _target = target;
+            _targetSpawnId = target != null ? target.SpawnId : int.MinValue;
             _damage = damage;
             _speed = speed;
             _pool = pool;
@@ -36,16 +41,25 @@ namespace Overrun
                 return;
             }
 
-            if (_target == null)
+            if (_target == null
+                || !_target.gameObject.activeInHierarchy
+                || _target.SpawnId != _targetSpawnId
+                || _target.Hp <= 0f)
             {
                 Return();
                 return;
             }
 
-            Vector2 to = (Vector2)_target.transform.position - (Vector2)transform.position;
-            transform.position += (Vector3)_dir * (_speed * Time.deltaTime);
+            Vector2 from = transform.position;
+            float step = _speed * Time.deltaTime;
+            Vector2 to = (Vector2)_target.transform.position - from;
+            transform.position += (Vector3)_dir * step;
 
-            if (to.magnitude < 0.45f || Vector2.Dot(to, _dir) < 0f)
+            // 扫掠判定：目标到本帧弹道线段的垂距 <= 命中半径，且投影落在「本帧位移 + 半径」窗口内。
+            // 原实现用 Dot(to,_dir)<0，只要越过弹道延长线就算命中，横穿几米外也中，属于假阳性。
+            float along = Vector2.Dot(to, _dir);
+            float cross = to.x * _dir.y - to.y * _dir.x;   // 有符号垂距，取绝对值
+            if (Mathf.Abs(cross) <= HitRadius && along >= -HitRadius && along <= step + HitRadius)
             {
                 _target.TakeDamage(_damage);
                 Return();
