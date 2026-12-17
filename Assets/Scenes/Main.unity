@@ -122,6 +122,44 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &28345139
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 28345140}
+  m_Layer: 0
+  m_Name: Content
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &28345140
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 28345139}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1089267160}
+  - {fileID: 408260859}
+  - {fileID: 1959681910}
+  m_Father: {fileID: 556999817}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &183929530
 GameObject:
   m_ObjectHideFlags: 0
@@ -998,7 +1036,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 514812912}
-  m_Father: {fileID: 556999817}
+  m_Father: {fileID: 28345140}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -1349,6 +1387,7 @@ GameObject:
   - component: {fileID: 556999817}
   - component: {fileID: 556999819}
   - component: {fileID: 556999818}
+  - component: {fileID: 556999820}
   m_Layer: 0
   m_Name: PausePanel
   m_TagString: Untagged
@@ -1368,9 +1407,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1089267160}
-  - {fileID: 408260859}
-  - {fileID: 1959681910}
+  - {fileID: 28345140}
   m_Father: {fileID: 1796999377}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -1416,6 +1453,29 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 556999816}
   m_CullTransparentMesh: 1
+--- !u!114 &556999820
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 556999816}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4dbaa9cec6788d94f9bc04c82185bd80, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  content: {fileID: 28345140}
+  dimImage: {fileID: 556999818}
+  fadeDuration: 0.16
+  slideDuration: 0.28
+  offScreenMargin: 120
+  maxDeltaStep: 0.05
+  bounceAmplitudeX: 0.09
+  bounceAmplitudeY: 0.16
+  bounceFrequencyHz: 5
+  bounceDamping: 11
+  bounceStopAmplitude: 0.003
 --- !u!1 &599419397
 GameObject:
   m_ObjectHideFlags: 0
@@ -2461,7 +2521,7 @@ RectTransform:
   m_LocalScale: {x: 2.5062, y: 2.5062, z: 2.5062}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 556999817}
+  m_Father: {fileID: 28345140}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -2644,6 +2704,7 @@ GameObject:
   - component: {fileID: 1169589037}
   - component: {fileID: 1169589039}
   - component: {fileID: 1169589038}
+  - component: {fileID: 1900000102}
   m_Layer: 0
   m_Name: ResultPanel
   m_TagString: Untagged
@@ -2839,13 +2900,14 @@ GameObject:
   - component: {fileID: 1370065130}
   - component: {fileID: 1370065132}
   - component: {fileID: 1370065131}
+  - component: {fileID: 1900000101}
   m_Layer: 0
   m_Name: CardSelectPanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1370065130
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3185,6 +3247,9 @@ MonoBehaviour:
   cardSelectPanel: {fileID: 1370065129}
   pausePanel: {fileID: 556999816}
   resultPanel: {fileID: 1169589036}
+  pauseAnimator: {fileID: 556999820}
+  cardAnimator: {fileID: 1900000101}
+  resultAnimator: {fileID: 1900000102}
   hpSlider: {fileID: 1959858614}
   timerText: {fileID: 642565936}
   eventText: {fileID: 0}
@@ -3576,6 +3641,63 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 30}
   m_SizeDelta: {x: 92, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1900000101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1370065129}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 661c8e672ed54c58904be878881c4560, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  slots:
+  - {fileID: 644786705}
+  - {fileID: 284754939}
+  - {fileID: 1884777035}
+  dimImage: {fileID: 1370065131}
+  fadeDuration: 0.16
+  stackHold: 0.1
+  flyDuration: 0.34
+  stagger: 0.18
+  stackScale: 0.5
+  maxDeltaStep: 0.05
+--- !u!114 &1900000102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1169589036}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2bba227a4db4e3db5aa47ace774964b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  panel: {fileID: 1864625386}
+  dimImage: {fileID: 1169589038}
+  resultText: {fileID: 1919218019}
+  restartButton: {fileID: 710200968}
+  startMenuButton: {fileID: 244607031}
+  fadeDuration: 0.16
+  slideDuration: 0.34
+  offScreenMargin: 80
+  maxDeltaStep: 0.05
+  bounceAmplitudeX: 0.04
+  bounceAmplitudeY: 0.07
+  bounceFrequencyHz: 5
+  bounceDamping: 11
+  bounceStopAmplitude: 0.003
+  uiFadeDuration: 0.16
+  textRise: 14
+  textRiseDuration: 0.22
+  buttonPopScale: 0.88
+  buttonPopDuration: 0.22
+  textDelay: 0
+  restartDelay: 0.08
+  startMenuDelay: 0.14
 --- !u!1 &1919218018
 GameObject:
   m_ObjectHideFlags: 0
@@ -3731,7 +3853,7 @@ RectTransform:
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 378891302}
-  m_Father: {fileID: 556999817}
+  m_Father: {fileID: 28345140}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}

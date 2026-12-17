@@ -20,6 +20,11 @@ namespace Overrun
         [SerializeField] GameObject pausePanel;
         [SerializeField] GameObject resultPanel;
 
+        [Header("动画")]
+        [SerializeField] PausePanelAnimator pauseAnimator;
+        [SerializeField] CardSelectAnimator cardAnimator;
+        [SerializeField] ResultPanelAnimator resultAnimator;
+
         [Header("HUD")]
         [SerializeField] Slider hpSlider;
         [SerializeField] Text timerText;
@@ -127,16 +132,20 @@ namespace Overrun
             bool isOver = gameManager != null && gameManager.IsOver;
             bool isCardSelect = waveDirector != null && waveDirector.IsCardSelect;
 
-            SetActiveIfChanged(hudPanel, !isOver);
-            SetActiveIfChanged(cardSelectPanel, isCardSelect && !isOver);
-            SetActiveIfChanged(pausePanel, _paused && !isOver);
-            SetActiveIfChanged(resultPanel, isOver);
+            bool cardSelectWasActive = cardSelectPanel != null && cardSelectPanel.activeSelf;
+            bool resultWasActive = resultPanel != null && resultPanel.activeSelf;
 
+            // 先填数据再激活，保证入场动画启动时卡槽的显隐与内容已就绪
             if (isCardSelect && !isOver && waveDirector != null && cardSlots != null)
             {
                 for (int i = 0; i < cardSlots.Length; i++)
                     if (cardSlots[i] != null) cardSlots[i].SetData(waveDirector.GetOffer(i), i);
             }
+
+            SetActiveIfChanged(hudPanel, !isOver);
+            SetActiveIfChanged(cardSelectPanel, isCardSelect && !isOver);
+            SetActiveIfChanged(pausePanel, _paused && !isOver);
+            SetActiveIfChanged(resultPanel, isOver);
 
             if (isOver && resultText != null && gameManager != null)
             {
@@ -144,6 +153,12 @@ namespace Overrun
                     ? "三波完成\n按 R 返回开始界面"
                     : "玩家死亡\n按 R 从第一波重开";
             }
+
+            // 只在面板由关变开的那一次触发入场动画，0.25s 轮询不会重播
+            if (!cardSelectWasActive && cardSelectPanel != null && cardSelectPanel.activeSelf && cardAnimator != null)
+                cardAnimator.PlayDeal();
+            if (!resultWasActive && resultPanel != null && resultPanel.activeSelf && resultAnimator != null)
+                resultAnimator.PlayShow();
         }
 
         static void SetActiveIfChanged(GameObject go, bool active)
@@ -169,6 +184,7 @@ namespace Overrun
             _paused = true;
             Time.timeScale = 0f;
             RefreshPanels();
+            if (pauseAnimator != null) pauseAnimator.PlayShow();
         }
 
         void Resume()
