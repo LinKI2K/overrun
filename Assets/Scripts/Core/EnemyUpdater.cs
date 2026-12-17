@@ -10,10 +10,19 @@ namespace Overrun
     {
         public const int Buckets = 4;
 
+        /// <summary>共享走路帧，8 fps / 4 帧。敌人不各自挂 Animator，省 2000 敌档开销。</summary>
+        public const int WalkFps = 8;
+        public static int WalkFrame { get; private set; }
+        static float _walkClock;
+
         static readonly float[] Pending = new float[Buckets];
 
         public static void Tick(float deltaTime)
         {
+            // 全局动画时钟：所有敌人共用一帧号，避免每敌一个 Animator
+            _walkClock += deltaTime;
+            WalkFrame = Mathf.FloorToInt(_walkClock * WalkFps) % 4;
+
             // 每帧只读一次 Transform，供分离力与空间索引共用
             EnemySnapshot.Rebuild(EntityRegistry.Enemies);
 
@@ -39,6 +48,8 @@ namespace Overrun
         public static void ResetSlices()
         {
             for (int i = 0; i < Buckets; i++) Pending[i] = 0f;
+            _walkClock = 0f;
+            WalkFrame = 0;
         }
     }
 }

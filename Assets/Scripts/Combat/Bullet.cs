@@ -30,6 +30,9 @@ namespace Overrun
             _dir = target != null
                 ? ((Vector2)(target.transform.position - transform.position)).normalized
                 : Vector2.up;
+            // 精灵默认朝上（+Y），旋转到飞行方向；只设一次，飞行中方向不变
+            transform.rotation = Quaternion.Euler(0f, 0f,
+                Mathf.Atan2(_dir.y, _dir.x) * Mathf.Rad2Deg - 90f);
         }
 
         void Update()

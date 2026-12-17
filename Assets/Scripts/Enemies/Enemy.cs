@@ -29,6 +29,9 @@ namespace Overrun
         [SerializeField] float separationRadius = 0.6f;
         [SerializeField] float separationStrength = 2.5f;
 
+        [Header("走路动画（4 帧，共享全局时钟，不挂 Animator）")]
+        [SerializeField] Sprite[] walkFrames;
+
         /// <summary>在 EntityRegistry 里的下标，尾元素补位时用。</summary>
         public int RegistryIndex { get; set; }
         public int SpawnId { get; private set; }
@@ -38,6 +41,8 @@ namespace Overrun
 
         float _hp;
         Transform _target;
+        SpriteRenderer _sr;
+        int _shownFrame = -1;
 
         public float Hp
         {
@@ -55,6 +60,8 @@ namespace Overrun
             _target = GameManager.I != null && GameManager.I.Player != null
                 ? GameManager.I.Player.transform
                 : null;
+            _shownFrame = -1;
+            UpdateWalkFrame();
         }
 
         static readonly int[] NeighborBuffer = new int[1024];
@@ -63,6 +70,7 @@ namespace Overrun
         {
             ApplyConfig();
             CurrentSeparationRadius = separationRadius;
+            _sr = GetComponent<SpriteRenderer>();
         }
 
         /// <summary>把配置写进运行期字段；出池时会再调一次，配置改了立刻生效。</summary>
@@ -80,6 +88,7 @@ namespace Overrun
         {
             Alive++;
             EntityRegistry.Register(this);
+            _sr = GetComponent<SpriteRenderer>();
         }
 
         void OnDisable()
@@ -88,8 +97,19 @@ namespace Overrun
             EntityRegistry.Unregister(this);
         }
 
+        /// <summary>按共享帧号切图；帧没变就不写 SpriteRenderer，省掉每敌每帧的属性赋值。</summary>
+        void UpdateWalkFrame()
+        {
+            if (_sr == null || walkFrames == null || walkFrames.Length == 0) return;
+            int frame = EnemyUpdater.WalkFrame % walkFrames.Length;
+            if (frame == _shownFrame) return;
+            _shownFrame = frame;
+            _sr.sprite = walkFrames[frame];
+        }
+
         public void Tick(float deltaTime)
         {
+            UpdateWalkFrame();
             if (_target == null) return;
             if (GameManager.I != null && GameManager.I.IsOver) return;
 
