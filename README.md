@@ -26,7 +26,7 @@
 | Unity 版本 | 2022.3.62f3c1（Unity 2022.3 LTS 中国版） |
 | 渲染管线 | 内置管线（Built-in）：纯 Sprite 题材下合批规则最干净，DrawCall 对比不受光照 Pass 干扰 |
 | 场景入口 | `Assets/Scenes/Main.unity`：相机、Player、EnemySpawner、GameManager、HUD 都在场景里，引用已连好 |
-| 预制体 | `Assets/Prefabs/Enemy.prefab`、`Assets/Prefabs/Bullet.prefab`；占位图 `Assets/Art/Placeholders/square.png` |
+| 预制体 | `Assets/Prefabs/Enemy.prefab`、`Assets/Prefabs/Bullet.prefab` |
 | 重建场景 | 菜单 `Tools/Overrun/Rebuild Scene`（只在需要重置时用，日常直接改场景） |
 | 目标平台 | PC + WebGL |
 | 打开方式 | Unity Hub 打开本目录 → 载入 `Assets/Scenes/Main.unity` → Play |
