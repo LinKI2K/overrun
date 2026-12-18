@@ -161,6 +161,7 @@ namespace Overrun
             if (_hp <= 0f) return;
 
             _hp -= damage;
+            if (DamageNumberSystem.I != null) DamageNumberSystem.I.Show(transform.position, damage);
             if (_hp <= 0f) Die();
         }
 
