@@ -149,10 +149,10 @@ namespace Overrun
             if (_moving == moving) return;
             _moving = moving;
             if (animator != null) animator.SetBool(IsMovingHash, moving);
-            // walk 切图 pivot 在中心、idle 在底部，形态切换时图像会相对节点下沉半格。
-            // 只偏移渲染节点，Player 的真实坐标与碰撞/发射点都不受影响。
+            // 新像素图 idle/walk 的切图 pivot 都在中心、脚底位置一致，无需按状态补偿；
+            // 统一抬升渲染节点保持 walk 原本的视觉高度，Player 真实坐标/碰撞/发射点不受影响。
             if (visual != null)
-                visual.localPosition = new Vector3(0f, moving ? walkPivotOffset : 0f, 0f);
+                visual.localPosition = new Vector3(0f, walkPivotOffset, 0f);
         }
 
         /// <summary>还原场景中设定的初始属性，并清除上一局补给卡的加成。</summary>
