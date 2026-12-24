@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: weapon_basic
   range: 7
-  interval: 0.12
+  interval: 0.3
   bulletDamage: 6
   bulletSpeed: 14

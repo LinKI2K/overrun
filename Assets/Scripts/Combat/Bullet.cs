@@ -9,7 +9,9 @@ namespace Overrun
     public class Bullet : MonoBehaviour
     {
         // 命中半径（米）。同时作为横向窗口：偏离弹道超过这个距离不算命中。
-        const float HitRadius = 0.45f;
+        // 2026-12-24：子弹贴图放大到 2×（prefab scale 1.10，视觉高 1.10m），判定同步放大，
+        // 与视觉半径（0.55m）保持"判定略大于视觉"的对齐口径。
+        const float HitRadius = 0.65f;
 
         Enemy _target;
         int _targetSpawnId;
