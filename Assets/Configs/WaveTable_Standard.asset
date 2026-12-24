@@ -21,7 +21,7 @@ MonoBehaviour:
       count: 40
     endWhenArenaEmpty: 1
     emptyGrace: 0.6
-    baseInterval: 0.55
+    baseInterval: 0.15
     minInterval: 0.1
     spawnRadius: 11
     batchStepSeconds: 25
@@ -34,6 +34,9 @@ MonoBehaviour:
     - config: {fileID: 11400000, guid: d7e4e94bf8c09ec4da2db56df4f812bb, type: 2}
       prefab: {fileID: 4291246911496603522, guid: 6c1f05449005a3041ae10bbf9a014f37, type: 3}
       count: 70
+    - config: {fileID: 11400000, guid: 57d736409caf1c2468c086669c241a8d, type: 2}
+      prefab: {fileID: 8676988651406591438, guid: 844be5f9c8a22a643b2dace0d8d55f1a, type: 3}
+      count: 1
     endWhenArenaEmpty: 1
     emptyGrace: 0.6
     baseInterval: 0.42
@@ -49,6 +52,9 @@ MonoBehaviour:
     - config: {fileID: 11400000, guid: d7e4e94bf8c09ec4da2db56df4f812bb, type: 2}
       prefab: {fileID: 4291246911496603522, guid: 6c1f05449005a3041ae10bbf9a014f37, type: 3}
       count: 100
+    - config: {fileID: 11400000, guid: 57d736409caf1c2468c086669c241a8d, type: 2}
+      prefab: {fileID: 8676988651406591438, guid: 844be5f9c8a22a643b2dace0d8d55f1a, type: 3}
+      count: 2
     endWhenArenaEmpty: 1
     emptyGrace: 0.6
     baseInterval: 0.32

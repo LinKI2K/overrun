@@ -14,6 +14,8 @@ namespace Overrun
         [Header("受击圈")]
         [Tooltip("玩家单侧受击圈半径（米）。视觉身体宽约 2.65m（贴图 96 帧内身体占 61%），取其 80% 收缩；敌人接触判定 = 本值 + 敌人 contactRadius。")]
         [SerializeField] float hitRadius = 1.05f;
+        [Tooltip("受击圈圆心相对根节点的偏移（米）。判定与视觉身体不同心时在这里挪，Inspector 直接改。")]
+        [SerializeField] Vector2 hitOffset = Vector2.zero;
 
         [Header("受击反馈")]
         [SerializeField] float feedbackCooldown = 0.35f;
@@ -39,6 +41,8 @@ namespace Overrun
         public float Speed => speed;
         /// <summary>玩家单侧受击圈半径，敌人接触判定 = 玩家圈 + 敌人圈。</summary>
         public float HitRadius => hitRadius;
+        /// <summary>受击圈圆心（根节点 + 偏移），供接触判定 / 爆炸判定 / Gizmos 使用。</summary>
+        public Vector2 HitCenter => (Vector2)transform.position + hitOffset;
         /// <summary>本帧原始移动输入（未归一化，供翻滚决定方向）。</summary>
         public Vector2 MoveInput { get; private set; }
         /// <summary>当前水平朝向，供无输入时翻滚使用。</summary>

@@ -55,11 +55,15 @@
 - [ ] 做 DPS 账：每波配额 40/70/100 ÷ 波次时长倒推所需 DPS → 分配给单发伤害、射速、怪血；**连同受击框放大后变难的 touchDps / contactRadius 一起复核**
 - [ ] 实测三波节奏，确认手感变化
 
-### 1.5 炮击预警怪（性价比最高的新怪）
+### 1.5 炮击预警怪（人型扛筒兵，边缘刷新，击杀即停止炮击）
 
-- [ ] 落点预警圈 + 延迟范围伤害，**只伤玩家**
-- [ ] 预警圈用世界空间 SpriteRenderer 池（不要 UGUI，避免 Canvas 重建 + GC）
-- [ ] 倒计时集中 Tick；不复用敌人碰撞
+- [x] 表现三件套（2.5D）：灼烧环贴地 64×64×6 帧 + 边缘光墙 128×24（底亮上隐）+ 弹影 12×6 滑向圈心；`Assets/Art/FX/{AirStrike_Warning, AirStrike_LightWall, Shell_Shadow}.png`；2026-12-24
+- [x] 行为覆盖点 `IEnemyBehavior`（策略模式）：`Enemy.Tick` 优先交给挂载的行为组件，基础怪零开销；2026-12-24
+- [x] `AirStrikeSystem`（场景单例）：预警环+光墙+弹影+炮弹+爆炸五类池，状态机 Telegraph(0.9s)→Falling(0.35s)→Blast(0.3s)，集中 Tick 零分配；爆炸点到点判定 2.8m（不叠玩家受击圈，翻滚 3m 恰好出圈），翻滚无敌帧经 TakeDamage 自动豁免；2026-12-24
+- [x] `MortarBehavior`：静止待机 + 周期空袭（首发 2s / 间隔 3.5s / 伤害 20 / 落点=玩家+≤1m 偏移）；击杀即停（出池 Unregister）；2026-12-24
+- [x] `Enemy_Mortar` config（maxHp 35 / speed 0）+ `Mortar_Man` prefab（32×32 贴图 scale 1.6）+ 波次接入（wave2 +1、wave3 +2，配额 40/71/102）；2026-12-24
+- [x] Play 验证：预警期不伤人 → 爆炸恰扣 20 → 翻滚出圈（dist 3>2.8）+ 无敌帧双保险不扣血 → 击杀后 Unregister 停止空袭；2026-12-24
+- [ ] 爆炸特效暂用程序生成扩散环（`Explosion_Ring.png` 576×96），后续可换 Aseprite 手绘帧
 
 ## 2. P1 选做
 

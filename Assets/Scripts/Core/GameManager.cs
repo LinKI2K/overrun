@@ -97,6 +97,7 @@ namespace Overrun
             if (player != null) player.ResetPlayer();
             if (weapon != null) weapon.ResetRuntimeModifiers();
             if (DamageNumberSystem.I != null) DamageNumberSystem.I.ClearAll();
+            if (AirStrikeSystem.I != null) AirStrikeSystem.I.ClearAll();
 
             if (waveDirector != null)
                 waveDirector.ResetRun();

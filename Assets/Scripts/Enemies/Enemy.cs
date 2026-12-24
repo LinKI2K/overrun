@@ -46,6 +46,7 @@ namespace Overrun
 
         float _hp;
         Transform _target;
+        IEnemyBehavior _behavior;
         SpriteRenderer _sr;
         int _shownFrame = -1;
 
@@ -95,6 +96,9 @@ namespace Overrun
             Alive++;
             EntityRegistry.Register(this);
             _sr = GetComponent<SpriteRenderer>();
+            // 行为覆盖点：prefab 上挂了 IEnemyBehavior 实现就由它接管 Tick（缓存一次，避免每帧 GetComponent）
+            _behavior = GetComponent<IEnemyBehavior>();
+            if (_behavior != null) _behavior.ResetBehavior();
         }
 
         void OnDisable()
@@ -116,6 +120,8 @@ namespace Overrun
         public void Tick(float deltaTime)
         {
             UpdateWalkFrame();
+            // 行为覆盖：炮击兵等特殊怪接管整个 Tick（静止待机 + 自定义逻辑），跳过追击/接触/分离
+            if (_behavior != null && _behavior.Tick(this, deltaTime)) return;
             if (_target == null) return;
             if (GameManager.I != null && GameManager.I.IsOver) return;
 
@@ -127,9 +133,10 @@ namespace Overrun
 
             ApplySeparation(deltaTime);
 
-            // 接触判定 = 玩家受击圈 + 敌人受击圈（各自约为视觉身体宽的 80%）。
+            // 接触判定 = 玩家受击圈 + 敌人受击圈（各自约为视觉身体宽的 80%），圆心用玩家受击圈中心（含偏移）。
             // 旧硬编码 0.55m 与 4.35m 的玩家视觉严重不符（视觉重叠 2m+ 才掉血）。
-            if (dist < contactRadius + PlayerHitRadius && GameManager.I != null)
+            Vector2 toHit = (Vector2)GameManager.I.Player.HitCenter - (Vector2)transform.position;
+            if (toHit.magnitude < contactRadius + PlayerHitRadius && GameManager.I != null)
                 GameManager.I.Player.TakeDamage(touchDps * deltaTime);
         }
 

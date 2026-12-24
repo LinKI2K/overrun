@@ -1001,7 +1001,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxHp: 100
   speed: 5.2
-  hitRadius: 1.05
+  hitRadius: 1.22
+  hitOffset: {x: 0.15, y: 1.73}
   feedbackCooldown: 0.35
   roll: {fileID: 391225232}
   arenaHalfSize: {x: 25, y: 15}
@@ -1523,7 +1524,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &556999817
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3044,7 +3045,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1169589037
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3466,6 +3467,62 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1603508925
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1603508927}
+  - component: {fileID: 1603508926}
+  m_Layer: 0
+  m_Name: AirStrikeSystem
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1603508926
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1603508925}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 400e87947cde2324b8bb6384e0d2bce9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  warningSheet: {fileID: 21300000, guid: 71a26ad4e96b51943834d6fdbb678546, type: 3}
+  lightWall: {fileID: 21300000, guid: 435a2c3f21c9044409aa505677f6f9e1, type: 3}
+  shadowSprite: {fileID: 21300000, guid: f551fc158219ac24785a332dfe93b4be, type: 3}
+  shellSprite: {fileID: 21300000, guid: ab27ea5bbeaac514e82ee29287cd26ac, type: 3}
+  blastSheet: {fileID: 0}
+  telegraphTime: 0.9
+  fallTime: 0.35
+  blastTime: 0.3
+  radius: 2.8
+  fallHeight: 6
+  warningFps: 10
+  capacity: 10
+--- !u!4 &1603508927
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1603508925}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1685141046
 GameObject:
   m_ObjectHideFlags: 0
@@ -3696,7 +3753,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1864625386
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4504,3 +4561,4 @@ SceneRoots:
   - {fileID: 1961328116}
   - {fileID: 741189015}
   - {fileID: 771856014}
+  - {fileID: 1603508927}

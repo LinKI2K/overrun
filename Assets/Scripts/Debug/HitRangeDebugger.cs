@@ -55,9 +55,11 @@ namespace Overrun
             var pc = GetComponent<PlayerController>();
             if (pc == null) return;
 
+            Vector2 center = pc.HitCenter;
+
             // 玩家受击圈（黄）
             Gizmos.color = new Color(1f, 0.92f, 0.2f, 0.9f);
-            Gizmos.DrawWireSphere(transform.position, pc.HitRadius);
+            Gizmos.DrawWireSphere(center, pc.HitRadius);
 
             // 每只敌人的受击圈（红），并取最大值画接触触发圈（绿）
             var list = EntityRegistry.Enemies;
@@ -74,7 +76,7 @@ namespace Overrun
             if (maxContact > 0f)
             {
                 Gizmos.color = new Color(0.2f, 1f, 0.6f, 0.85f);
-                Gizmos.DrawWireSphere(transform.position, pc.HitRadius + maxContact);
+                Gizmos.DrawWireSphere(center, pc.HitRadius + maxContact);
             }
         }
 #endif
