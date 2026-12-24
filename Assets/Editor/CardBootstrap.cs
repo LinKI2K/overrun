@@ -99,17 +99,27 @@ namespace Overrun.EditorTools
                 table = ScriptableObject.CreateInstance<WaveTable>();
                 AssetDatabase.CreateAsset(table, TablePath);
             }
+            var basicConfig = AssetDatabase.LoadAssetAtPath<EnemyConfig>("Assets/Configs/Enemy_Basic.asset");
+            var basicPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Enemy.prefab");
+            WaveEntry[] BasicEntries(int count)
+            {
+                return new[] { new WaveEntry { config = basicConfig, prefab = basicPrefab, count = count } };
+            }
+
             table.waves = new[]
             {
-                new WaveDefinition { waveIndex = 1, duration = 30f, targetKills = 40,
+                new WaveDefinition { waveIndex = 1, duration = 30f, entries = BasicEntries(40),
+                    endWhenArenaEmpty = true, emptyGrace = 0.6f,
                     baseInterval = 0.55f, minInterval = 0.10f, spawnRadius = 11f,
                     batchStepSeconds = 25f, intervalDecayPerSecond = 0.008f,
                     enemyHpMul = 1f, enemySpeedMul = 1f },
-                new WaveDefinition { waveIndex = 2, duration = 30f, targetKills = 70,
+                new WaveDefinition { waveIndex = 2, duration = 30f, entries = BasicEntries(70),
+                    endWhenArenaEmpty = true, emptyGrace = 0.6f,
                     baseInterval = 0.42f, minInterval = 0.08f, spawnRadius = 11f,
                     batchStepSeconds = 20f, intervalDecayPerSecond = 0.010f,
                     enemyHpMul = 1.8f, enemySpeedMul = 1.05f },
-                new WaveDefinition { waveIndex = 3, duration = 30f, targetKills = 100,
+                new WaveDefinition { waveIndex = 3, duration = 30f, entries = BasicEntries(100),
+                    endWhenArenaEmpty = true, emptyGrace = 0.6f,
                     baseInterval = 0.32f, minInterval = 0.06f, spawnRadius = 12f,
                     batchStepSeconds = 15f, intervalDecayPerSecond = 0.012f,
                     enemyHpMul = 3f, enemySpeedMul = 1.1f },

@@ -7,6 +7,7 @@ namespace Overrun
     /// 波次导演：战前补给 → 战斗 → 结算 → 下一波。
     /// 评级不给玩家看数字，只决定下一波补给卡的品质档位。
     /// 三波打完即结算结束；加波次只在 WaveTable 资产里加一行。
+    /// 结束条件：配额出完且场上清空（延迟 emptyGrace）优先，duration 到时兜底。
     /// </summary>
     public class WaveDirector : MonoBehaviour
     {
@@ -29,6 +30,7 @@ namespace Overrun
         State _state = State.Idle;
         int _waveIndex;          // 0 基
         float _timer;
+        float _emptyTime;
         int _killsAtWaveStart;
         CardRarity _nextRarity = CardRarity.B;   // 第一波用基准品质
 
@@ -76,7 +78,23 @@ namespace Overrun
             if (_state != State.Combat) return;
 
             _timer += Time.deltaTime;
-            if (_timer >= CurrentWaveDuration) EndWave();
+            if (_timer >= CurrentWaveDuration)
+            {
+                EndWave();
+                return;
+            }
+
+            var wave = waveTable != null ? waveTable.Get(_waveIndex) : null;
+            if (wave != null && wave.endWhenArenaEmpty && spawner != null
+                && spawner.IsQuotaDrained && Enemy.Alive == 0)
+            {
+                _emptyTime += Time.deltaTime;
+                if (_emptyTime >= Mathf.Max(0f, wave.emptyGrace)) EndWave();
+            }
+            else
+            {
+                _emptyTime = 0f;
+            }
         }
 
         void ShowEvent(string text)
@@ -113,6 +131,7 @@ namespace Overrun
             }
 
             _killsAtWaveStart = GameManager.I != null ? GameManager.I.Kills : 0;
+            _emptyTime = 0f;
             ShowEvent("第 " + WaveNumber + " 波");
             OpenCardSelection();
         }
@@ -123,6 +142,7 @@ namespace Overrun
             _state = State.Idle;
             _waveIndex = 0;
             _timer = 0f;
+            _emptyTime = 0f;
             _killsAtWaveStart = 0;
             _nextRarity = CardRarity.B;
             LastRating = CardRarity.B;
@@ -154,6 +174,7 @@ namespace Overrun
             Time.timeScale = 1f;
             _state = State.Combat;
             _timer = 0f;
+            _emptyTime = 0f;
             if (spawner != null) spawner.RestartSpawn();
         }
 
@@ -195,8 +216,9 @@ namespace Overrun
         {
             var wave = waveTable.Get(_waveIndex);
             int kills = (GameManager.I != null ? GameManager.I.Kills : 0) - _killsAtWaveStart;
+            int quota = wave != null ? wave.TotalQuota : 0;
 
-            float killScore = wave.targetKills > 0 ? Mathf.Clamp01(kills / (float)wave.targetKills) : 1f;
+            float killScore = quota > 0 ? Mathf.Clamp01(kills / (float)quota) : 1f;
             float hpScore = player != null && player.MaxHp > 0f ? Mathf.Clamp01(player.Hp / player.MaxHp) : 0f;
             float score = killScore * 0.5f + hpScore * 0.5f;
 
@@ -204,7 +226,7 @@ namespace Overrun
             _nextRarity = LastRating;
             ShowEvent("第 " + WaveNumber + " 波结束");
 
-            Debug.Log("[Overrun] 第 " + WaveNumber + " 波结束 击杀 " + kills
+            Debug.Log("[Overrun] 第 " + WaveNumber + " 波结束 击杀 " + kills + "/" + quota
                       + " 评分 " + score.ToString("0.00") + " 档位 " + LastRating);
 
             _waveIndex++;

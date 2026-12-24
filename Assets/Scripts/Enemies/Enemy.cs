@@ -32,6 +32,9 @@ namespace Overrun
         [Header("走路动画（4 帧，共享全局时钟，不挂 Animator）")]
         [SerializeField] Sprite[] walkFrames;
 
+        /// <summary>本敌人所属配置，供刷怪器按类型归还到对应池子。</summary>
+        public EnemyConfig Config { get { return config; } }
+
         /// <summary>在 EntityRegistry 里的下标，尾元素补位时用。</summary>
         public int RegistryIndex { get; set; }
         public int SpawnId { get; private set; }

@@ -33,13 +33,13 @@
 
 ### 1.2 波次配置化重构
 
-- [ ] `EnemyConfig` 增加行为/类型字段
-- [ ] `WaveDefinition` 增加 `entries[{enemyConfig, count}]`（固定种类与数量）
-- [ ] `EnemySpawner`：**按类型分池**（不要混池；池预热，避免首帧集中实例化）
+- [x] `WaveDefinition` 增加 `WaveEntry[] entries`（config + prefab + count，固定种类与数量；`TotalQuota` 自动求和）
+- [x] `EnemySpawner`：**按 config 分池** + 配额队列固定种子洗牌；保留 `SpawnAt(Vector3)` 兼容 BenchmarkRunner（池按需增长，暂未预热）
 - [ ] 出生点随机：检查现存 `dir.x*radius*1.7` 椭圆分布 vs 16×9 场地；保证大于安全距离，不刷在玩家脚下
-- [ ] `WaveDirector`：结束条件改为「固定配额刷完」或「守到计时结束」选一个定死
-- [ ] 评级口径同步改：固定配额下 `kills/targetKills` 与 HP 评分要重定
-- [ ] 做完跑一次 2000 敌 bench 回归，确认历史数据口径不破
+- [x] `WaveDirector`：结束条件定死为「配额出完且场上清空 + 0.6s 缓冲」优先，`duration` 兜底超时
+- [x] 评级口径同步改：击杀分分母换 `TotalQuota`，HP 评分权重不变
+- [x] 2000 敌 bench 回归：BehaviourUpdate 中位数 2.015ms（L2b 基线 1.783ms），GC 中位数 16708B（基线 15924B），无数量级退化
+- 决策：`EnemyConfig` 本版不加行为/类型字段，新怪能力由独立行为组件承载，避免 config 膨胀
 
 ### 1.3 翻滚
 
@@ -118,7 +118,8 @@
 | 切换跳位修复 | Player 下加 `Visual` 子节点承载渲染，切 walk 上移 0.48 抵消 pivot 差异；坐标/发射点不动 |
 | 朝向判定 | 左走朝左、右走朝右、上下移动保持朝向；只翻 SpriteRenderer.flipX；`7afbdd9` |
 | 基础系统 | 性能基线、数值配置 SO 化、三波闭环、JSON 存档、各界面 UI、相机跟随、波次清场；`c365a12` 及更早 |
-| 伤害数字 | 8-bit 像素 0–9 合图 + 池化 `DamageNumberSystem`：命中上方跳出、0.12s 弹出过冲、0.5s 上浮渐隐；`Enemy.TakeDamage` 触发、无每击分配；2026-12-18，未提交 |
+| 伤害数字 | 8-bit 像素 0–9 合图 + 池化 `DamageNumberSystem`：命中上方跳出、0.12s 弹出过冲、0.5s 上浮渐隐；`Enemy.TakeDamage` 触发、无每击分配；`9a41556` |
+| 波次配置化 | `WaveEntry[]` 固定配额 + 按 config 分池 + 固定种子洗牌队列 + 清场提前结算（duration 兜底）+ 评级分母 `TotalQuota`；三波配额 40/70/100；2026-12-24，未提交 |
 
 ## 参考（2026-12-17 讨论输入，来自截图原始想法）
 

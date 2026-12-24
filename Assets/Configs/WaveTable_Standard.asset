@@ -15,7 +15,12 @@ MonoBehaviour:
   waves:
   - waveIndex: 1
     duration: 30
-    targetKills: 40
+    entries:
+    - config: {fileID: 11400000, guid: d7e4e94bf8c09ec4da2db56df4f812bb, type: 2}
+      prefab: {fileID: 4291246911496603522, guid: 6c1f05449005a3041ae10bbf9a014f37, type: 3}
+      count: 40
+    endWhenArenaEmpty: 1
+    emptyGrace: 0.6
     baseInterval: 0.55
     minInterval: 0.1
     spawnRadius: 11
@@ -25,7 +30,12 @@ MonoBehaviour:
     enemySpeedMul: 1
   - waveIndex: 2
     duration: 30
-    targetKills: 70
+    entries:
+    - config: {fileID: 11400000, guid: d7e4e94bf8c09ec4da2db56df4f812bb, type: 2}
+      prefab: {fileID: 4291246911496603522, guid: 6c1f05449005a3041ae10bbf9a014f37, type: 3}
+      count: 70
+    endWhenArenaEmpty: 1
+    emptyGrace: 0.6
     baseInterval: 0.42
     minInterval: 0.08
     spawnRadius: 11
@@ -35,7 +45,12 @@ MonoBehaviour:
     enemySpeedMul: 1.05
   - waveIndex: 3
     duration: 30
-    targetKills: 100
+    entries:
+    - config: {fileID: 11400000, guid: d7e4e94bf8c09ec4da2db56df4f812bb, type: 2}
+      prefab: {fileID: 4291246911496603522, guid: 6c1f05449005a3041ae10bbf9a014f37, type: 3}
+      count: 100
+    endWhenArenaEmpty: 1
+    emptyGrace: 0.6
     baseInterval: 0.32
     minInterval: 0.06
     spawnRadius: 12
