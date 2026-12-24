@@ -27,8 +27,8 @@
 ### 1.1 P5 手感三件套（优先级高于新怪）
 
 - [x] 伤害数字（2026-12-18 落地：`FX_DamageDigits` 合图 + `DamageNumberSystem`，0.5s 弹出/上浮/渐隐，`Enemy.TakeDamage` 触发，无每击分配，未提交）
-- [ ] 受击反馈（含屏幕反馈）：受击音效 + 屏幕四周反馈
-- [ ] 音效
+- [x] 受击反馈（含屏幕反馈）：冰红四边暗角（0.2s 淡出）+ 相机 0.12s 抖动 + A 版 8-bit 短叮 `SFX_Hit.wav`；`PlayerController.TakeDamage` 0.35s 节流；2026-12-24，未提交
+- [ ] 音效（受击音效已接入；其余射击/击杀/波次音效待补）
 - [ ] 首局引导
 
 ### 1.2 波次配置化重构
@@ -43,10 +43,10 @@
 
 ### 1.3 翻滚
 
-- [ ] 独立组件（不塞进 `PlayerController.Update` 长条件）
-- [ ] 参考参数：位移 3m / 0.18s、无敌帧 0.25s、冷却 0.9s
-- [ ] 无敌帧同时豁免 `touchDps` 与 Hazard 伤害；**不要复用** `Invincible`（跑分专用）
-- [ ] 方向取当前移动输入，无输入取当前朝向；输入用 Space / 左 Shift
+- [x] 独立组件 `PlayerRoll.cs`（不塞进 `PlayerController.Update` 长条件）
+- [x] 参考参数：位移 3m / 0.18s、无敌帧 0.25s、冷却 0.9s（从起手计）
+- [x] 无敌帧 `IsInvincible` 豁免 `touchDps`（`TakeDamage` 已接入），Hazard 后续查询同一属性；**未复用** `Invincible`（跑分专用）
+- [x] 方向取当前移动输入，无输入取当前朝向；输入用 Space / 左 Shift；2026-12-24，未提交
 
 ### 1.4 射击重做 + 数值平衡
 
@@ -120,6 +120,8 @@
 | 基础系统 | 性能基线、数值配置 SO 化、三波闭环、JSON 存档、各界面 UI、相机跟随、波次清场；`c365a12` 及更早 |
 | 伤害数字 | 8-bit 像素 0–9 合图 + 池化 `DamageNumberSystem`：命中上方跳出、0.12s 弹出过冲、0.5s 上浮渐隐；`Enemy.TakeDamage` 触发、无每击分配；`9a41556` |
 | 波次配置化 | `WaveEntry[]` 固定配额 + 按 config 分池 + 固定种子洗牌队列 + 清场提前结算（duration 兜底）+ 评级分母 `TotalQuota`；三波配额 40/70/100；2026-12-24，未提交 |
+| 受击反馈 | `HitFeedbackSystem` 常驻冰红暗角 0.2s 淡出 + `CameraFollow.AddShake` 0.12s 抖动 + `SFX_Hit.wav` 8-bit 短叮；`TakeDamage` 0.35s 节流；2026-12-24，未提交 |
+| 翻滚 | 独立 `PlayerRoll`：Space/左Shift 触发 3m/0.18s 位移、0.25s 无敌帧、0.9s 冷却（起手计），方向取输入或朝向，场地 Clamp 复用；`IsInvincible` 与跑分 `Invincible` 分离；2026-12-24，未提交 |
 
 ## 参考（2026-12-17 讨论输入，来自截图原始想法）
 

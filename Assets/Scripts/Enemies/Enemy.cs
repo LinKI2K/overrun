@@ -25,6 +25,8 @@ namespace Overrun
         [SerializeField] float maxHp = 10f;
         [SerializeField] float touchDps = 12f;
 
+        [SerializeField] float contactRadius = 1.05f;
+
         [Header("分离力（避免叠在一起）")]
         [SerializeField] float separationRadius = 0.6f;
         [SerializeField] float separationStrength = 2.5f;
@@ -83,6 +85,7 @@ namespace Overrun
             speed = config.speed;
             maxHp = config.maxHp;
             touchDps = config.touchDps;
+            contactRadius = config.contactRadius;
             separationRadius = config.separationRadius;
             separationStrength = config.separationStrength;
         }
@@ -124,8 +127,20 @@ namespace Overrun
 
             ApplySeparation(deltaTime);
 
-            if (dist < 0.55f && GameManager.I != null)
+            // 接触判定 = 玩家受击圈 + 敌人受击圈（各自约为视觉身体宽的 80%）。
+            // 旧硬编码 0.55m 与 4.35m 的玩家视觉严重不符（视觉重叠 2m+ 才掉血）。
+            if (dist < contactRadius + PlayerHitRadius && GameManager.I != null)
                 GameManager.I.Player.TakeDamage(touchDps * deltaTime);
+        }
+
+        /// <summary>玩家单侧受击圈半径，取自 PlayerController.hitRadius；所有敌人共享同一玩家。</summary>
+        static float PlayerHitRadius
+        {
+            get
+            {
+                var p = GameManager.I != null ? GameManager.I.Player : null;
+                return p != null ? p.HitRadius : 1.05f;
+            }
         }
 
         /// <summary>
