@@ -19,6 +19,9 @@ MonoBehaviour:
     - config: {fileID: 11400000, guid: d7e4e94bf8c09ec4da2db56df4f812bb, type: 2}
       prefab: {fileID: 4291246911496603522, guid: 6c1f05449005a3041ae10bbf9a014f37, type: 3}
       count: 40
+    - config: {fileID: 11400000, guid: 57d736409caf1c2468c086669c241a8d, type: 2}
+      prefab: {fileID: 8676988651406591438, guid: 844be5f9c8a22a643b2dace0d8d55f1a, type: 3}
+      count: 5
     endWhenArenaEmpty: 1
     emptyGrace: 0.6
     baseInterval: 0.15
@@ -33,10 +36,10 @@ MonoBehaviour:
     entries:
     - config: {fileID: 11400000, guid: d7e4e94bf8c09ec4da2db56df4f812bb, type: 2}
       prefab: {fileID: 4291246911496603522, guid: 6c1f05449005a3041ae10bbf9a014f37, type: 3}
-      count: 70
+      count: 50
     - config: {fileID: 11400000, guid: 57d736409caf1c2468c086669c241a8d, type: 2}
       prefab: {fileID: 8676988651406591438, guid: 844be5f9c8a22a643b2dace0d8d55f1a, type: 3}
-      count: 1
+      count: 10
     endWhenArenaEmpty: 1
     emptyGrace: 0.6
     baseInterval: 0.42
@@ -51,10 +54,10 @@ MonoBehaviour:
     entries:
     - config: {fileID: 11400000, guid: d7e4e94bf8c09ec4da2db56df4f812bb, type: 2}
       prefab: {fileID: 4291246911496603522, guid: 6c1f05449005a3041ae10bbf9a014f37, type: 3}
-      count: 100
+      count: 60
     - config: {fileID: 11400000, guid: 57d736409caf1c2468c086669c241a8d, type: 2}
       prefab: {fileID: 8676988651406591438, guid: 844be5f9c8a22a643b2dace0d8d55f1a, type: 3}
-      count: 2
+      count: 10
     endWhenArenaEmpty: 1
     emptyGrace: 0.6
     baseInterval: 0.32
