@@ -193,6 +193,7 @@ namespace Overrun
         void Die()
         {
             if (GameManager.I != null) GameManager.I.AddKill();
+            if (SfxSystem.I != null) SfxSystem.I.PlayKill();
 
             if (EnemySpawner.Current != null) EnemySpawner.Current.Release(this);
             else gameObject.SetActive(false);

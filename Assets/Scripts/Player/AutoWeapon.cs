@@ -110,6 +110,7 @@ namespace Overrun
             Vector3 origin = muzzle != null ? muzzle.position : transform.position;
             bullet.transform.position = origin;
             bullet.Setup(target, bulletDamage, bulletSpeed, this);
+            if (SfxSystem.I != null) SfxSystem.I.PlayShoot();
         }
 
         Bullet GetBullet()

@@ -80,6 +80,7 @@ namespace Overrun
             _rolling = true;
 
             if (player != null) player.NotifyRollStarted(dir);
+            if (SfxSystem.I != null) SfxSystem.I.PlayRoll();
             return true;
         }
 

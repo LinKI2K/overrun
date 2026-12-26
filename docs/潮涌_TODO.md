@@ -28,7 +28,9 @@
 
 - [x] 伤害数字（2026-12-18 落地：`FX_DamageDigits` 合图 + `DamageNumberSystem`，0.5s 弹出/上浮/渐隐，`Enemy.TakeDamage` 触发，无每击分配，未提交）
 - [x] 受击反馈（含屏幕反馈）：冰红四边暗角（0.2s 淡出）+ 相机 0.12s 抖动 + A 版 8-bit 短叮 `SFX_Hit.wav`；`PlayerController.TakeDamage` 0.35s 节流；2026-12-24，未提交
-- [ ] 音效（受击音效已接入；其余射击/击杀/波次音效待补）
+- [x] 音效（2026-12-26 全部选定并接入）：`SfxSystem` 场景单例（根节点 `SfxSystem`，`shootSource` 每次开火 ±5% 变调，`sfxSource` PlayOneShot，零分配）；10 个 clip 在 `Assets/Audio/SFX_*.wav`（PCM / DecompressOnLoad）
+  - 选型：射击 A / 击杀 A / 翻滚 B / 选卡 A / 波次开始 B / 波次结束 C / 炮击预警 C / 炮击爆炸 B / 死亡 A / 通关 A；生成器 `_ArtSource/audio_gen.py`，终选归档 `_ArtSource/audio/chosen/`；炮击预警后续二次调软（1500→430Hz、RMS 0.12→0.05，以视觉提示为主）
+  - 挂点：AutoWeapon.Fire→shoot；Enemy.Die→kill；PlayerRoll.TryRoll→roll；WaveDirector（PickCard→cardPick、StartCombat→waveStart、EndWave 非末波→waveClear）；AirStrikeSystem（SpawnStrike→warn、进入 Blast→blast）；GameManager（GameOver→over、CompleteRun→victory、Restart→StopAll）
 - [ ] 首局引导
 
 ### 1.2 波次配置化重构
@@ -126,6 +128,7 @@
 | 波次配置化 | `WaveEntry[]` 固定配额 + 按 config 分池 + 固定种子洗牌队列 + 清场提前结算（duration 兜底）+ 评级分母 `TotalQuota`；三波配额 40/70/100；2026-12-24，未提交 |
 | 受击反馈 | `HitFeedbackSystem` 常驻冰红暗角 0.2s 淡出 + `CameraFollow.AddShake` 0.12s 抖动 + `SFX_Hit.wav` 8-bit 短叮；`TakeDamage` 0.35s 节流；2026-12-24，未提交 |
 | 翻滚 | 独立 `PlayerRoll`：Space/左Shift 触发 3m/0.18s 位移、0.25s 无敌帧、0.9s 冷却（起手计），方向取输入或朝向，场地 Clamp 复用；`IsInvincible` 与跑分 `Invincible` 分离；2026-12-24，未提交 |
+| 音效系统 | 10 个事件 × 3 版候选（`audio_gen.py`）→ 选定 A/A/B/A/B/C/C/B/A/A 接入 `SfxSystem` + 7 处调用点；Play 验证：选卡/开火/通关触发播放、Restart 停音、退出无脏场景；2026-12-26，未提交 |
 
 ## 参考（2026-12-17 讨论输入，来自截图原始想法）
 

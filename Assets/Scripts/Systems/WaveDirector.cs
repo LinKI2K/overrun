@@ -175,6 +175,7 @@ namespace Overrun
             _state = State.Combat;
             _timer = 0f;
             _emptyTime = 0f;
+            if (SfxSystem.I != null) SfxSystem.I.PlayWaveStart();
             if (spawner != null) spawner.RestartSpawn();
         }
 
@@ -190,6 +191,7 @@ namespace Overrun
 
             Apply(_offers[index]);
             _offers.Clear();
+            if (SfxSystem.I != null) SfxSystem.I.PlayCardPick();
             StartCombat();
         }
 
@@ -231,7 +233,12 @@ namespace Overrun
 
             _waveIndex++;
             if (waveTable.Get(_waveIndex) == null) Finish();
-            else BeginWave();
+            else
+            {
+                // 最后一波由通关音收束，不叠波次结束音
+                if (SfxSystem.I != null) SfxSystem.I.PlayWaveClear();
+                BeginWave();
+            }
         }
 
         CardRarity ToRarity(float score)

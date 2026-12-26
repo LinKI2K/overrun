@@ -149,6 +149,7 @@ namespace Overrun
                 s.ringTr.gameObject.SetActive(true);
                 s.wallTr.gameObject.SetActive(true);
                 if (_ringFrames.Length > 0) s.ringSr.sprite = _ringFrames[0];
+                if (SfxSystem.I != null) SfxSystem.I.PlayMortarWarn();
                 return;
             }
         }
@@ -220,6 +221,7 @@ namespace Overrun
             s.blastTr.gameObject.SetActive(true);
             if (_blastFrames.Length > 0) s.blastSr.sprite = _blastFrames[0];
             CameraFollow.AddShake(0.15f, 0.22f);
+            if (SfxSystem.I != null) SfxSystem.I.PlayMortarBlast();
 
             var player = GameManager.I != null ? GameManager.I.Player : null;
             if (player != null && (player.HitCenter - (Vector2)s.target).magnitude <= radius)

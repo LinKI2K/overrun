@@ -55,6 +55,7 @@ namespace Overrun
             RunCompleted = false;
             Time.timeScale = 0f;
             if (spawner != null) spawner.StopSpawning();
+            if (SfxSystem.I != null) SfxSystem.I.PlayGameOver();
 
             var wave = waveDirector != null ? waveDirector.WaveNumber : 1;
             var rating = waveDirector != null ? waveDirector.LastRating.ToString() : CardRarity.C.ToString();
@@ -71,6 +72,7 @@ namespace Overrun
             RunCompleted = true;
             Time.timeScale = 0f;
             if (spawner != null) spawner.StopSpawning();
+            if (SfxSystem.I != null) SfxSystem.I.PlayVictory();
 
             var wave = waveDirector != null ? waveDirector.WaveNumber : 1;
             var rating = waveDirector != null ? waveDirector.LastRating.ToString() : CardRarity.C.ToString();
@@ -82,6 +84,7 @@ namespace Overrun
         public void Restart()
         {
             Time.timeScale = 1f;
+            if (SfxSystem.I != null) SfxSystem.I.StopAll();
             IsOver = false;
             RunCompleted = false;
             Elapsed = 0f;
