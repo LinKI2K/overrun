@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: mortar_man
   speed: 0
-  maxHp: 35
+  maxHp: 20
   touchDps: 0
   contactRadius: 0.2
-  strikeInterval: 1.5
+  strikeInterval: 3.5
   separationRadius: 0.6
   separationStrength: 2.5

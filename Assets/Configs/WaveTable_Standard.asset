@@ -18,37 +18,37 @@ MonoBehaviour:
     entries:
     - config: {fileID: 11400000, guid: d7e4e94bf8c09ec4da2db56df4f812bb, type: 2}
       prefab: {fileID: 4291246911496603522, guid: 6c1f05449005a3041ae10bbf9a014f37, type: 3}
-      count: 40
+      count: 36
     - config: {fileID: 11400000, guid: 57d736409caf1c2468c086669c241a8d, type: 2}
       prefab: {fileID: 8676988651406591438, guid: 844be5f9c8a22a643b2dace0d8d55f1a, type: 3}
-      count: 5
+      count: 3
     endWhenArenaEmpty: 1
     emptyGrace: 0.6
-    baseInterval: 0.15
-    minInterval: 0.1
+    baseInterval: 0.36
+    minInterval: 0.12
     spawnRadius: 11
-    batchStepSeconds: 25
-    intervalDecayPerSecond: 0.008
-    enemyHpMul: 1
-    enemySpeedMul: 1
+    batchStepSeconds: 999
+    intervalDecayPerSecond: 0
+    enemyHpMul: 1.0
+    enemySpeedMul: 1.35
   - waveIndex: 2
     duration: 30
     entries:
     - config: {fileID: 11400000, guid: d7e4e94bf8c09ec4da2db56df4f812bb, type: 2}
       prefab: {fileID: 4291246911496603522, guid: 6c1f05449005a3041ae10bbf9a014f37, type: 3}
-      count: 50
+      count: 48
     - config: {fileID: 11400000, guid: 57d736409caf1c2468c086669c241a8d, type: 2}
       prefab: {fileID: 8676988651406591438, guid: 844be5f9c8a22a643b2dace0d8d55f1a, type: 3}
-      count: 10
+      count: 4
     endWhenArenaEmpty: 1
     emptyGrace: 0.6
-    baseInterval: 0.42
-    minInterval: 0.08
+    baseInterval: 0.3
+    minInterval: 0.1
     spawnRadius: 11
-    batchStepSeconds: 20
-    intervalDecayPerSecond: 0.01
-    enemyHpMul: 1.8
-    enemySpeedMul: 1.05
+    batchStepSeconds: 999
+    intervalDecayPerSecond: 0
+    enemyHpMul: 1.25
+    enemySpeedMul: 1.45
   - waveIndex: 3
     duration: 30
     entries:
@@ -57,13 +57,13 @@ MonoBehaviour:
       count: 60
     - config: {fileID: 11400000, guid: 57d736409caf1c2468c086669c241a8d, type: 2}
       prefab: {fileID: 8676988651406591438, guid: 844be5f9c8a22a643b2dace0d8d55f1a, type: 3}
-      count: 10
+      count: 5
     endWhenArenaEmpty: 1
     emptyGrace: 0.6
-    baseInterval: 0.32
-    minInterval: 0.06
+    baseInterval: 0.24
+    minInterval: 0.08
     spawnRadius: 12
-    batchStepSeconds: 15
-    intervalDecayPerSecond: 0.012
-    enemyHpMul: 3
-    enemySpeedMul: 1.1
+    batchStepSeconds: 999
+    intervalDecayPerSecond: 0
+    enemyHpMul: 1.5
+    enemySpeedMul: 1.55

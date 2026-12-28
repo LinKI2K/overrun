@@ -18,6 +18,7 @@ namespace Overrun
         [SerializeField] Image vignetteImage;  // 冷黑暗角，让视线聚到纸条（sprite 运行时生成）
         [SerializeField] Image shadowImage;    // 纸条下方的柔和投影（sprite 运行时生成）
         [SerializeField] Image noteImage;      // 纸条本体（256x160 原图，4x 显示）
+        [SerializeField] BgmPlayer startBgm;   // 可空：菜单 BGM，引导期间压弱、压黑时淡出
 
         [Header("烧毁序列与音效")]
         [SerializeField] Sprite[] burnFrames;  // 9 帧，00 为完整纸条
@@ -175,6 +176,8 @@ namespace Overrun
             if (noteRect != null) noteRect.anchoredPosition = Vector2.zero;
             if (burnFrames.Length > 0) noteImage.sprite = burnFrames[0];
 
+            if (startBgm != null) startBgm.OnGuideBegin();
+
             // 1) 浮现
             float t = 0f;
             float dur = Mathf.Max(0.1f, emergeDuration);
@@ -223,6 +226,7 @@ namespace Overrun
             total = Mathf.Max(0.05f, total);
 
             float elapsed = 0f;
+            bool bgmFaded = false;
             for (int i = 0; i < n; i++)
             {
                 noteImage.sprite = burnFrames[i];
@@ -237,6 +241,11 @@ namespace Overrun
                     float remain = Mathf.Max(0f, total - elapsed);
                     float press = Mathf.Clamp01((pressBlackDuration - remain) / Mathf.Max(0.01f, pressBlackDuration));
 
+                    if (!bgmFaded && press > 0f)
+                    {
+                        bgmFaded = true;
+                        if (startBgm != null) startBgm.OnGuideFadeOut();
+                    }
                     // 黑底压暗：待机 0.45（透出冻土）-> 末段全黑 1.0
                     SetAlpha(blackOverlay, Mathf.Lerp(idleBlackAlpha, 1f, press));
                     // 投影随纸面烧掉而变淡，末段收掉

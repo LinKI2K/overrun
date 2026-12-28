@@ -35,6 +35,7 @@ namespace Overrun
         int _queueIndex;
         EnemyConfig _defaultConfig;
         float _timer;
+        float _waveElapsed;   // 本波战斗已进行秒数（不用全局 Elapsed，避免跨波累计导致越刷越快）
         bool _stopped;
 
         public float SpawnRadius
@@ -88,13 +89,14 @@ namespace Overrun
             if (GameManager.I != null && GameManager.I.IsOver) return;
             if (IsQuotaDrained) return;
 
-            _timer -= Time.deltaTime;
+            float dt = Time.deltaTime;
+            _waveElapsed += dt;
+            _timer -= dt;
             if (_timer > 0f) return;
 
-            float elapsed = GameManager.I != null ? GameManager.I.Elapsed : 0f;
-            _timer = Mathf.Max(minInterval, baseInterval - elapsed * intervalDecayPerSecond);
+            _timer = Mathf.Max(minInterval, baseInterval - _waveElapsed * intervalDecayPerSecond);
 
-            int batch = 1 + Mathf.FloorToInt(elapsed / batchStepSeconds);
+            int batch = 1 + Mathf.FloorToInt(_waveElapsed / Mathf.Max(1f, batchStepSeconds));
             for (int i = 0; i < batch && !IsQuotaDrained; i++) SpawnOne();
         }
 
@@ -115,6 +117,8 @@ namespace Overrun
 
             _queue.Clear();
             _queueIndex = 0;
+            _waveElapsed = 0f;
+            _timer = 0f;
             _prefabByType.Clear();
             RegisterDefaultPrefab();
 
@@ -149,6 +153,7 @@ namespace Overrun
         public void RestartSpawn()
         {
             _stopped = false;
+            _waveElapsed = 0f;
             _timer = 0f;
         }
 

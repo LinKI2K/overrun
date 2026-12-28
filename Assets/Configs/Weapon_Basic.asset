@@ -15,5 +15,5 @@ MonoBehaviour:
   id: weapon_basic
   range: 7
   interval: 0.3
-  bulletDamage: 6
+  bulletDamage: 8
   bulletSpeed: 14

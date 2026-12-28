@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: enemy_basic
   speed: 1.6
-  maxHp: 10
+  maxHp: 12
   touchDps: 12
-  contactRadius: 1.05
+  contactRadius: 0.85
   separationRadius: 0.6
   separationStrength: 2.5
