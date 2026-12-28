@@ -25,7 +25,10 @@ namespace Overrun
         [SerializeField] float telegraphTime = 0.9f;
         [SerializeField] float fallTime = 0.35f;
         [SerializeField] float blastTime = 0.30f;
+        [Tooltip("爆炸判定半径（米）。预警圈、光墙、爆炸特效均按 2.8m 基准等比缩放。")]
         [SerializeField] float radius = 2.8f;
+        const float BaseRadius = 2.8f;
+        float VisualScale => radius / BaseRadius;
         [SerializeField] float fallHeight = 6f;
         [SerializeField] int warningFps = 10;
 
@@ -87,10 +90,11 @@ namespace Overrun
             var root = new GameObject("AirStrike");
             root.transform.SetParent(transform, false);
 
-            // 环（贴地）与光墙（圈后缘立起）同属预警对
-            s.ringTr = NewRenderer(root.transform, "Ring", 16, 1.4f);
+            // 环（贴地）与光墙（圈后缘立起）同属预警对，随 radius 相对 2.8m 基准等比缩放
+            float vs = VisualScale;
+            s.ringTr = NewRenderer(root.transform, "Ring", 16, 1.4f * vs);
             s.ringSr = s.ringTr.GetComponent<SpriteRenderer>();
-            s.wallTr = NewRenderer(root.transform, "Wall", 17, new Vector3(0.7f, 0.8f, 1f));
+            s.wallTr = NewRenderer(root.transform, "Wall", 17, new Vector3(0.7f * vs, 0.8f * vs, 1f));
             s.wallSr = s.wallTr.GetComponent<SpriteRenderer>();
             if (lightWall != null) s.wallSr.sprite = lightWall;
 
@@ -218,6 +222,8 @@ namespace Overrun
             s.shadowTr.gameObject.SetActive(false);
             s.shellTr.gameObject.SetActive(false);
             s.blastTr.position = s.target;
+            s.blastTr.localScale = Vector3.one * (0.95f * VisualScale);
+            s.blastSr.color = Color.white;
             s.blastTr.gameObject.SetActive(true);
             if (_blastFrames.Length > 0) s.blastSr.sprite = _blastFrames[0];
             CameraFollow.AddShake(0.15f, 0.22f);
@@ -231,15 +237,21 @@ namespace Overrun
         void TickBlast(Strike s, float dt)
         {
             s.timer += dt;
+            float u = Mathf.Clamp01(s.timer / Mathf.Max(0.01f, blastTime));
             if (_blastFrames.Length > 0)
             {
                 int frame = Mathf.Min(_blastFrames.Length - 1,
-                    Mathf.FloorToInt(s.timer / blastTime * _blastFrames.Length));
+                    Mathf.FloorToInt(u * _blastFrames.Length));
                 s.blastSr.sprite = _blastFrames[frame];
             }
+            // 轻微扩张（0.95 -> 1.15）+ 末段淡出，整体随 radius 相对 2.8m 基准等比缩放
+            s.blastTr.localScale = Vector3.one * (Mathf.Lerp(0.95f, 1.15f, u) * VisualScale);
+            float a = u < 0.65f ? 1f : 1f - (u - 0.65f) / 0.35f;
+            s.blastSr.color = new Color(1f, 1f, 1f, a);
             if (s.timer >= blastTime)
             {
                 s.phase = Phase.Done;
+                s.blastSr.color = Color.white;
                 s.blastTr.gameObject.SetActive(false);
             }
         }
