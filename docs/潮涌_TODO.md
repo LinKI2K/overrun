@@ -8,7 +8,7 @@
 
 ## 下一步（按优先级）
 
-1. **P5 手感三件套收尾**：受击反馈（含屏幕反馈）→ 音效 → 首局引导。伤害数字已完成。
+1. **P5 手感三件套收尾**（已全部完成）：受击反馈（含屏幕反馈）、音效、首局引导、伤害数字均已落地。下一步进 **DPS 账**（新配额 + 放大后的受击框一起复核 touchDps / 射速 / 怪血，实测三波节奏）。
 2. **P0 玩法骨架**：波次配置化 → 翻滚 → 射击重做与数值平衡 → 炮击预警怪。
 3. **性能回归**：BenchmarkRunner 2000 敌档确认 GC 归零；波次配置化后重跑一次，确认历史数据口径不破。
 4. **收尾**：录屏、README 补全、仓库转公开、简历成稿。
@@ -31,7 +31,10 @@
 - [x] 音效（2026-12-26 全部选定并接入）：`SfxSystem` 场景单例（根节点 `SfxSystem`，`shootSource` 每次开火 ±5% 变调，`sfxSource` PlayOneShot，零分配）；10 个 clip 在 `Assets/Audio/SFX_*.wav`（PCM / DecompressOnLoad）
   - 选型：射击 A / 击杀 A / 翻滚 B / 选卡 A / 波次开始 B / 波次结束 C / 炮击预警 C / 炮击爆炸 B / 死亡 A / 通关 A；生成器 `_ArtSource/audio_gen.py`，终选归档 `_ArtSource/audio/chosen/`；炮击预警后续二次调软（1500→430Hz、RMS 0.12→0.05，以视觉提示为主）
   - 挂点：AutoWeapon.Fire→shoot；Enemy.Die→kill；PlayerRoll.TryRoll→roll；WaveDirector（PickCard→cardPick、StartCombat→waveStart、EndWave 非末波→waveClear）；AirStrikeSystem（SpawnStrike→warn、进入 Blast→blast）；GameManager（GameOver→over、CompleteRun→victory、Restart→StopAll）
-- [ ] 首局引导
+- [x] 首局引导（2026-12-28 落地，未提交）：放 `StartScene`（`Canvas/IntroNoteGuide`，平时 SetActive(false)）；`StartMenu.StartGame` 在 `SaveService.Load().runs <= 0` 时拦截并禁用开始按钮，播放 `IntroNoteGuide`（0.85s 黑暗浮现 → 点击/Space 烧毁 → 9 帧序列 + 合成烧纸音 `SFX_NoteBurn.wav` → 末 0.25s 压黑 → `LoadScene("Main")`）
+  - 素材：Aseprite 手绘 `intro_note_wide.aseprite`（256×160，4x=1024×640）+ `intro_note_burn.aseprite`（9 帧），导入 `Assets/Art/StartScene/IntroNote/`（Sprite / Point / 无压缩 / alphaIsTransparency）；光晕 `Intro_Note_Glow.png`（Bilinear）；音效生成脚本 `_ArtSource/gen_note_burn_sfx.py`
+  - 注意：Linear 色彩空间下黑底 alpha 0.88 只有约 38% 感知亮度，待机黑底用 `idleBlackAlpha=0.985`；预览开关 `debugAlwaysShow`（自己的档 runs=19，想亲眼看勾它或右键组件「立即播放引导」）
+  - 已 Play 验证：runs=0 拦截并播引导、点击推进烧毁序列与音效、末段压黑后进 Main（约 1.23s）、runs=1 走 `onClick` 直接进 Main 不播、AudioListener 全程 1 个；`GameManager.Restart` 在 Main 内重开不经 StartScene 天然不重播。测试后已恢复真实存档
 
 ### 1.2 波次配置化重构
 

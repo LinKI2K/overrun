@@ -12,6 +12,7 @@ namespace Overrun
     {
         [SerializeField] Button startButton;
         [SerializeField] Text saveSummaryText;
+        [SerializeField] IntroNoteGuide introGuide;   // 首局引导（可空：未挂载时直接开局）
 
         void Awake()
         {
@@ -31,7 +32,20 @@ namespace Overrun
         public void StartGame()
         {
             Time.timeScale = 1f;
+            if (ShouldPlayIntro())
+            {
+                // 引导期间禁用开始按钮防连点；引导结束直接 LoadScene 离开本场景
+                if (startButton != null) startButton.interactable = false;
+                introGuide.Play();
+                return;
+            }
             SceneManager.LoadScene("Main");
+        }
+
+        /// <summary>首局引导只在该存档从未完整结算过一局（runs==0）时播；重开/回菜单不重播。</summary>
+        public bool ShouldPlayIntro()
+        {
+            return introGuide != null && (introGuide.DebugAlwaysShow || SaveService.Load().runs <= 0);
         }
 
         void RefreshSaveSummary()
